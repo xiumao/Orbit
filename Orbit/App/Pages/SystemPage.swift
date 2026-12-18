@@ -294,7 +294,7 @@ private struct FanControlCard: View {
             case .ready: controls
             }
             if let error = control.lastError {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
+                Label(error.loc, systemImage: "exclamationmark.triangle.fill")
                     .font(.system(size: 11)).foregroundStyle(Palette.accent)
             }
         }

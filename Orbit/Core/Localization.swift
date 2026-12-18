@@ -14,11 +14,13 @@ import AppKit
 /// Per-app language override (System Settings › General › Language & Region › Applications does the same).
 @MainActor
 enum AppLanguage {
-    /// "system", "en" or "ko" — what Orbit was launched with.
+    /// "system", "en", "ko" or "zh-Hans" — what Orbit was launched with.
     static let current: String = {
         guard let list = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?["AppleLanguages"] as? [String],
               let first = list.first else { return "system" }
-        return first.hasPrefix("ko") ? "ko" : "en"
+        let language = Locale.Language(identifier: first)
+        if language.languageCode == "zh", language.script == "Hans" { return "zh-Hans" }
+        return language.languageCode == "ko" ? "ko" : "en"
     }()
 
     static func set(_ code: String) {

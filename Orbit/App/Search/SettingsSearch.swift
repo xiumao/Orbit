@@ -23,6 +23,18 @@ enum SettingsSearch {
         static func == (a: Result, b: Result) -> Bool { a.id == b.id }
     }
 
+    private static let chinese = Bundle.main.url(forResource: "zh-Hans", withExtension: "lproj").flatMap(Bundle.init(url:))
+
+    private static func document(_ fields: [(String, Double, Bool)]) -> SearchDocument {
+        guard let chinese else { return SearchDocument(fields) }
+        var localized = fields
+        for (key, weight, display) in fields where !key.isEmpty {
+            let value = chinese.localizedString(forKey: key, value: nil, table: nil)
+            if value != key { localized.append((value, weight, display)) }
+        }
+        return SearchDocument(localized)
+    }
+
     /// Weights: what a thing is called beats how it's described, which beats where it lives.
     private static let documents: [SearchDocument] = SettingsIndex.entries.map { e in
         let pageEntry = SettingsIndex.entries.first { $0.kind == .page && $0.page == e.page }
@@ -38,11 +50,11 @@ enum SettingsSearch {
         if e.kind != .page, let p = pageEntry {
             fields += [(p.title, 0.4, false), (p.titleKo, 0.4, false)]
         }
-        return SearchDocument(fields)
+        return document(fields)
     }
 
     private static let actionDocuments: [SearchDocument] = SettingsIndex.actions.map { a in
-        SearchDocument(a.titles.map { ($0, 0.97, true) } + a.titlesKo.map { ($0, 0.97, true) } + a.keywords.map { ($0, 0.85, false) } + a.related.map { ($0, 0.5, false) })
+        document(a.titles.map { ($0, 0.97, true) } + a.titlesKo.map { ($0, 0.97, true) } + a.keywords.map { ($0, 0.85, false) } + a.related.map { ($0, 0.5, false) })
     }
 
     static func search(_ text: String, limit: Int = 60) -> [Result] {

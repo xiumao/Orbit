@@ -136,7 +136,7 @@ brew install xcodegen
 git clone https://github.com/3x-haust/Orbit.git
 cd Orbit
 xcodegen generate
-python3 tools/i18n.py          # merges the Korean strings
+python3 tools/i18n.py          # merges Korean and Simplified Chinese strings
 open Orbit.xcodeproj
 ```
 
@@ -170,7 +170,7 @@ tools/              # i18n merge, settings index, icon rendering
 
 ## Contributing
 
-Issues and pull requests are welcome. Please keep the style: native APIs, no heavy dependencies, black and white with orange used sparingly, and every string in English with a Korean translation in `tools/i18n/`.
+Issues and pull requests are welcome. Please keep the style: native APIs, no heavy dependencies, black and white with orange used sparingly, and every string in English with Korean and Simplified Chinese translations in `tools/i18n/`.
 
 ## License
 

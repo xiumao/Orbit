@@ -148,7 +148,7 @@ struct ContentsView: View {
                 }
                 Spacer()
                 if tree.encrypted {
-                    Label(t("Password", "암호"), systemImage: "lock.fill").font(.system(size: 11, weight: .semibold))
+                    Label(t("Password", "암호", "密码保护"), systemImage: "lock.fill").font(.system(size: 11, weight: .semibold))
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .background(Capsule().fill(.white.opacity(0.1)))
                 }
@@ -165,11 +165,11 @@ struct ContentsView: View {
                 .scrollContentBackground(.hidden)
             } else {
                 Spacer()
-                Text(tree.encrypted ? t("The file names are locked with a password.", "파일 이름까지 암호로 잠겨 있어요.") : t("Empty", "비어 있어요"))
+                Text(tree.encrypted ? t("The file names are locked with a password.", "파일 이름까지 암호로 잠겨 있어요.", "文件名受密码保护。") : t("Empty", "비어 있어요", "内容为空"))
                     .foregroundStyle(.secondary).frame(maxWidth: .infinity)
                 Spacer()
             }
-            Text("Orbit Preview").font(.system(size: 10, weight: .medium)).foregroundStyle(.tertiary)
+            Text(t("Orbit Preview", "Orbit Preview", "Orbit 预览")).font(.system(size: 10, weight: .medium)).foregroundStyle(.tertiary)
                 .frame(maxWidth: .infinity, alignment: .trailing).padding(.horizontal, 14).padding(.vertical, 6)
         }
         .background(Color(white: 0.09))
@@ -184,13 +184,15 @@ struct ContentsView: View {
 
     private var summary: String {
         let f = ByteCountFormatter()
-        var parts = [tree.kind == "Folder" ? t("Folder", "폴더") : tree.kind,
-                     t("\(tree.root.fileCount.formatted()) items", "항목 \(tree.root.fileCount.formatted())개"),
+        let count = tree.root.fileCount.formatted()
+        var parts = [tree.kind == "Folder" ? t("Folder", "폴더", "文件夹") : tree.kind,
+                     t("\(count) items", "항목 \(count)개", "\(count) 项"),
                      f.string(fromByteCount: tree.root.size)]
         if let onDisk = tree.onDisk, tree.root.size > 0 {
-            parts.append(t("\(f.string(fromByteCount: onDisk)) compressed", "압축 \(f.string(fromByteCount: onDisk))"))
+            let size = f.string(fromByteCount: onDisk)
+            parts.append(t("\(size) compressed", "압축 \(size)", "压缩后 \(size)"))
         }
-        if tree.truncated { parts.append(t("showing the first part", "앞부분만 보여요")) }
+        if tree.truncated { parts.append(t("showing the first part", "앞부분만 보여요", "仅显示部分内容")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -219,7 +221,9 @@ private struct Row: View {
     }
 }
 
-/// The extension has no string catalog of its own; Korean is the only other language Orbit speaks.
-private func t(_ en: String, _ ko: String) -> String {
-    (Locale.preferredLanguages.first ?? "").hasPrefix("ko") ? ko : en
+private func t(_ en: String, _ ko: String, _ zhHans: String) -> String {
+    let language = Locale.Language(identifier: Locale.preferredLanguages.first ?? "en")
+    if language.languageCode == "ko" { return ko }
+    if language.languageCode == "zh", language.script == "Hans" { return zhHans }
+    return en
 }

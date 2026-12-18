@@ -28,7 +28,7 @@ no_trigger_by_page = {page: {w.lower() for w in words}
 literal = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 
 def ui(s):
-    if not s or not re.search(r'[A-Za-z가-힣]', s) or '\\(' in s: return False
+    if not s or not re.search(r'[A-Za-z가-힣一-鿿]', s) or '\\(' in s: return False
     if re.fullmatch(r'[a-z0-9_.\-]+', s): return False  # SF Symbols, identifiers
     if s.startswith(('com.', '/', 'http', 'public.')): return False
     return True
@@ -169,7 +169,8 @@ def label_ok(l):
     """A control label worth matching: not an identifier, a date format, a placeholder or an alert's text."""
     if re.fullmatch(r'[a-z]+[A-Z]\w*', l) or '%' in l or 'xxxx' in l: return False
     if re.fullmatch(r'[yMdEHhmsa .:/,\-()년월일]+', l): return False  # "yyyy.MM.dd", "M월 d일 (E)"
-    if len(re.sub(r'[^A-Za-z가-힣]', '', l)) < 2: return False         # ")s", "L", "M"
+    if re.fullmatch(r'[a-z]{2}-[A-Z][a-z]{3}', l): return False
+    if len(re.sub(r'[^A-Za-z가-힣一-鿿]', '', l)) < 2: return False         # ")s", "L", "M"
     if l.endswith(('?', '.', '요.')) or l.lower() in ('unavailable',): return False
     return True
 

@@ -4,7 +4,7 @@
 Keys come from two places:
   1. SwiftUI literals the compiler extracts (build with SWIFT_EMIT_LOC_STRINGS=YES first).
   2. Plain string literals in Swift sources that reach the UI through `.loc`.
-Translations live in tools/i18n/ko.json (English key → Korean). Run with --missing to list untranslated keys.
+Translations live in tools/i18n/<language>*.json. Use --missing [language] to list untranslated keys.
 """
 import glob, json, os, re, sys
 
@@ -34,26 +34,35 @@ for f in glob.glob('Orbit/**/*.swift', recursive=True):
         s = m.group(1).replace('\\n', '\n').replace('\\"', '"')
         if looks_like_ui(s): sources.add(s)
 
-ko = {}
-for f in sorted(glob.glob('tools/i18n/ko*.json')):
-    ko.update(json.load(open(f)))  # ko.json plus per-module files (ko-sound.json, …)
-keys = sorted(extracted | sources | set(ko))
+catalog_path = 'Orbit/Resources/Localizable.xcstrings'
+if not extracted and os.path.exists(catalog_path):
+    extracted.update(key for key, entry in json.load(open(catalog_path))['strings'].items()
+                     if 'extractionState' not in entry)
+
+translations = {'ko': {}, 'zh-Hans': {}}
+for language, values in translations.items():
+    for path in sorted(glob.glob(f'tools/i18n/{language}*.json')):
+        values.update(json.load(open(path)))
+keys = sorted(extracted.union(sources, *translations.values()))
 
 if '--missing' in sys.argv:
+    args = sys.argv[sys.argv.index('--missing') + 1:]
+    language = args[0] if args else 'ko'
+    if language not in translations: sys.exit(f'Unknown language: {language}')
     for k in keys:
-        if k not in ko: print(json.dumps(k, ensure_ascii=False))
+        if k not in translations[language]: print(json.dumps(k, ensure_ascii=False))
     sys.exit(0)
 
 strings = {}
 for k in keys:
     entry = {}
-    if k in ko and ko[k] is not None:
-        entry['localizations'] = {'ko': {'stringUnit': {'state': 'translated', 'value': ko[k]}}}
+    for language, values in translations.items():
+        if values.get(k) is not None:
+            entry.setdefault('localizations', {})[language] = {'stringUnit': {'state': 'translated', 'value': values[k]}}
     if k not in extracted:
         entry['extractionState'] = 'manual'
     strings[k] = entry
 
 catalog = {'sourceLanguage': 'en', 'strings': strings, 'version': '1.0'}
-json.dump(catalog, open('Orbit/Resources/Localizable.xcstrings', 'w'), ensure_ascii=False, indent=2, sort_keys=True)
-done = sum(1 for k in keys if ko.get(k))
-print(f'{len(keys)} keys, {done} translated to Korean')
+json.dump(catalog, open(catalog_path, 'w'), ensure_ascii=False, indent=2, sort_keys=True)
+print(f'{len(keys)} keys, ' + ', '.join(f'{lang}: {sum(map(bool, values.values()))}' for lang, values in translations.items()))

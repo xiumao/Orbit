@@ -28,9 +28,21 @@ print('PASS: notch search excludes storage/window synonyms')
 # Exercise the app's real ranking, not only the generated keyword lists.
 with tempfile.TemporaryDirectory(prefix='orbit-settings-search-') as scratch:
     scratch = Path(scratch)
+    subprocess.run(['xcrun', 'xcstringstool', 'compile', '--output-directory', str(scratch),
+                    str(root / 'Orbit/Resources/Localizable.xcstrings')], check=True)
     main = scratch / 'main.swift'
     main.write_text(r'''import Foundation
 var failures = 0
+for (query, page) in [("快捷键", "shortcuts"), ("剪贴板", "clipboard"), ("简体中文", "general"), ("保存到文件夹", "capture")] {
+    if SettingsSearch.search(query).first?.entry?.page != page {
+        print("FAIL: \(query) must find \(page)")
+        failures += 1
+    }
+}
+if SettingsSearch.search("区域截图").first?.target != .action("captureArea") {
+    print("FAIL: 区域截图 must find Capture Area")
+    failures += 1
+}
 for query in ["캘린더", "음악"] {
     if !SettingsSearch.search(query).contains(where: { $0.entry?.page == "notch" && $0.entry?.kind == .row && $0.entry?.title == "Home" }) {
         print("FAIL: \(query) must find the notch Home row")
@@ -62,4 +74,4 @@ exit(failures == 0 ? 0 : 1)
                     str(root / 'Orbit/App/Generated/SettingsIndex.swift'),
                     str(main), '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
-print('PASS: notch Home discovery, Windows search ranking and direct row synonyms')
+print('PASS: Simplified Chinese settings and actions, notch Home discovery, Windows ranking and row synonyms')

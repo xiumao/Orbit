@@ -569,7 +569,7 @@ struct GeneralPage: View {
 
             SettingsGroup(title: "Language", footer: language == AppLanguage.current ? nil : "Relaunch Orbit to switch languages.") {
                 SettingsRow(title: "App language", symbol: "globe") {
-                    ChipPicker(selection: $language, options: [("system", "System"), ("en", "English"), ("ko", "한국어")])
+                    ChipPicker(selection: $language, options: [("system", "System"), ("en", "English"), ("ko", "한국어"), ("zh-Hans", "简体中文")])
                         .onChange(of: language) { AppLanguage.set(language) }
                     if language != AppLanguage.current {
                         Button("Relaunch") { AppLanguage.relaunch() }.buttonStyle(PillButtonStyle())

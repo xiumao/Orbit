@@ -1,0 +1,7 @@
+"NSAppleEventsUsageDescription" = "应你的要求，Orbit 会切换深色模式、清倒废纸篓，或运行你为手势指定的 AppleScript 脚本。";
+"NSAudioCaptureUsageDescription" = "Orbit 通过音量和均衡器控制各个应用的声音，不会录音。";
+"NSBluetoothAlwaysUsageDescription" = "连接 AirPods 或其他蓝牙设备时，Orbit 会在刘海区域显示连接提示和设备电量。";
+"NSCalendarsFullAccessUsageDescription" = "Orbit 在菜单栏日历中显示你的日程。日程数据只保留在这台 Mac 上。";
+"NSCameraUsageDescription" = "Orbit 使用这台 Mac 的摄像头识别面容，以解锁你锁定的应用，也会在你打开刘海镜子时使用摄像头。图像不会离开这台 Mac。";
+"NSMicrophoneUsageDescription" = "只有在你录屏并启用麦克风时，Orbit 才会录制麦克风声音。";
+"NSScreenCaptureUsageDescription" = "Orbit 需要访问屏幕才能截图和识别屏幕上的文字。";
