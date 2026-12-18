@@ -81,12 +81,13 @@ struct Annotation: Identifiable, Equatable {
 
     /// The toolbar's groups: one button each, the rest of a group a click away.
     enum Group: String, CaseIterable {
-        case select, shapes, draw, text, counter, redact, inspect, crop
+        case select, shapes, rectangle, draw, text, counter, redact, inspect, crop
 
         var tools: [Tool] {
             switch self {
             case .select: [.select]
-            case .shapes: [.arrow, .line, .rect, .ellipse]
+            case .shapes: [.arrow, .line, .ellipse]
+            case .rectangle: [.rect]
             case .draw: [.pen, .highlight]
             case .text: [.text]
             case .counter: [.counter]
@@ -100,6 +101,7 @@ struct Annotation: Identifiable, Equatable {
             switch self {
             case .select: "Select"
             case .shapes: "Shapes"
+            case .rectangle: "Rectangle"
             case .draw: "Draw"
             case .text: "Text"
             case .counter: "Counter"

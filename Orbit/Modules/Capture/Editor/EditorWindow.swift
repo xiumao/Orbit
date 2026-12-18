@@ -515,7 +515,7 @@ struct EditorView: View {
     private func hint(_ tool: Annotation.Tool) -> String { "\(tool.title.loc) · \(tool.key.uppercased())" }
 
     @ViewBuilder private func tools(compact: Bool) -> some View {
-        let shown: [Annotation.Group] = compact ? [.select, .shapes, .draw, .text, .redact, .crop] : Annotation.Group.allCases
+        let shown: [Annotation.Group] = compact ? [.select, .shapes, .rectangle, .draw, .text, .redact, .crop] : Annotation.Group.allCases
         HStack(spacing: 2) {
             ForEach(shown, id: \.self) { group in groupButton(group) }
             if compact { groupButton(nil) }
