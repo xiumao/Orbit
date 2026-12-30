@@ -384,5 +384,6 @@ enum SettingsIndex {
         SettingsActionEntry(id: "notchShelf", titles: ["Open Notch Shelf"], titlesKo: ["노치 선반 열기"], keywords: ["노치 선반", "shelf in notch"], related: ["드롭", "drop", "파일 보관", "다이내믹 아일랜드", "dynamic island", "라이브 활동", "live activity", "live activities"]),
         SettingsActionEntry(id: "notchTimer", titles: ["Start Notch Timer"], titlesKo: ["노치 타이머 시작"], keywords: ["노치 타이머", "뽀모도로 시작", "quick timer"], related: ["지연", "delay", "countdown", "카운트다운", "다이내믹 아일랜드", "dynamic island", "라이브 활동", "live activity", "live activities", "뽀모도로", "pomodoro"]),
         SettingsActionEntry(id: "fileTools", titles: ["Convert Files"], titlesKo: ["파일 변환"], keywords: [], related: []),
+        SettingsActionEntry(id: "kubernetes", titles: ["Kubernetes"], titlesKo: [""], keywords: [], related: []),
     ]
 }

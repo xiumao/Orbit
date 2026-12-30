@@ -456,7 +456,7 @@ struct ShortcutsPage: View {
             group("Capture", [OrbitAction.captureArea, .captureWindow, .captureScreen, .captureText, .captureRepeat, .recentCaptures].map { ($0.shortcutName!, $0.title, $0.symbol) })
             group("Record Video", [OrbitAction.recordArea, .recordWindow, .recordScreen, .stopRecording].map { ($0.shortcutName!, $0.title, $0.symbol) })
             group("Windows", OrbitAction.allCases.filter { $0.windowLayout != nil }.map { ($0.shortcutName!, $0.title, $0.symbol) })
-            group("Tools", [OrbitAction.translate, .colorPicker, .captureTimed, .shelf, .keepAwake, .pinLastCapture, .hideMenuBarIcons].map { ($0.shortcutName!, $0.title, $0.symbol) })
+            group("Tools", [OrbitAction.translate, .colorPicker, .captureTimed, .shelf, .keepAwake, .pinLastCapture, .hideMenuBarIcons, .kubernetes].map { ($0.shortcutName!, $0.title, $0.symbol) })
             group("Mac", OrbitAction.allCases.filter { $0.group == "System" }.map { ($0.shortcutName!, $0.title, $0.symbol) })
         }
     }
