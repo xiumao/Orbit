@@ -158,14 +158,14 @@ final class CaptureLibrary: NSObject {
     }
 
     func copy(_ item: Item) {
-        NSPasteboard.general.clearContents()
         if item.isImage, !item.isGIF, let image = NSImage(contentsOf: item.url) {
             // The picture and the file, so it pastes into chats as an image and into Finder as a file.
-            NSPasteboard.general.writeObjects([image, item.url as NSURL])
+            ClipboardStore.shared.copyImage(image, fileURL: item.url)
         } else {
+            NSPasteboard.general.clearContents()
             NSPasteboard.general.writeObjects([item.url as NSURL])
+            ClipboardStore.shared.markOwnWrite()
         }
-        ClipboardStore.shared.markOwnWrite()
         Toast.show("Copied")
     }
 

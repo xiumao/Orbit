@@ -143,6 +143,79 @@ import AppKit
         store.poll()
         check(store.items.first?.text == "After own write", "a later external write is captured after markOwnWrite")
 
+        guard ClipboardStore.dir.resolvingSymlinksInPath().path.hasPrefix(scratch.resolvingSymlinksInPath().path + "/") else {
+            fatalError("Use run-clipboard-tests.sh to isolate image storage")
+        }
+        func fixture(_ format: NSBitmapImageRep.FileType, width: Int) -> Data {
+            let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: 24,
+                                          bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, isPlanar: false,
+                                          colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+            memset(bitmap.bitmapData!, 120, bitmap.bytesPerRow * bitmap.pixelsHigh)
+            return bitmap.representation(using: format, properties: [:])!
+        }
+        let png = fixture(.png, width: 48)
+        let jpeg = fixture(.jpeg, width: 32)
+        let imageStore = ClipboardStore(pasteboard: pasteboard, historyURL: directory.appendingPathComponent("images.json"))
+        try publish("https://example.com/picture.png")
+        pasteboard.setData(png, forType: .png)
+        imageStore.poll()
+        check(imageStore.items.first?.kind == .image, "image bytes take priority over a browser URL")
+        try publish("")
+        pasteboard.setData(jpeg, forType: .init("public.jpeg"))
+        imageStore.poll()
+        check(imageStore.items.count == 2 && imageStore.items.first?.imageSize == CGSize(width: 32, height: 24),
+              "JPEG with empty text is captured")
+        try publish("fallback")
+        pasteboard.setData(Data([0]), forType: .png)
+        imageStore.poll()
+        check(imageStore.items.first?.text == "fallback", "invalid image data falls back to text")
+        let beforeHiddenImage = imageStore.items
+        pasteboard.clearContents()
+        pasteboard.setData(png, forType: .png)
+        pasteboard.setData(Data(), forType: .init("org.nspasteboard.ConcealedType"))
+        imageStore.poll()
+        check(imageStore.items == beforeHiddenImage, "concealed images are not recorded")
+
+        let captureStore = ClipboardStore(pasteboard: pasteboard, historyURL: directory.appendingPathComponent("captures.json"))
+        let image = NSImage(data: png)!
+        captureStore.copyImage(image)
+        check(captureStore.items.count == 1 && captureStore.items.first?.kind == .image,
+              "Orbit image copy immediately adds a history entry")
+        check(NSImage(pasteboard: pasteboard) != nil, "Orbit image remains pasteable")
+        if let capture = captureStore.items.first {
+            check(captureStore.image(for: capture) != nil, "history loads a PNG thumbnail")
+            captureStore.togglePin(capture)
+            let file = directory.appendingPathComponent("capture.png")
+            try png.write(to: file)
+            captureStore.copyImage(image, fileURL: file)
+            captureStore.poll()
+            check(captureStore.items.count == 1 && captureStore.items.first?.id == capture.id
+                  && captureStore.items.first?.pinned == true, "copying from library keeps one pinned image")
+            check(pasteboard.types?.contains(.fileURL) == true && NSImage(pasteboard: pasteboard) != nil,
+                  "library copy retains Finder and image representations")
+            pasteboard.clearContents()
+            pasteboard.writeObjects([file as NSURL])
+            captureStore.poll()
+            check(captureStore.items.first?.kind == .file, "Finder file copy remains a file")
+            captureStore.copy(capture)
+            check(pasteboard.data(forType: .png) != nil, "history copies the image as PNG")
+        }
+        let beforePause = captureStore.items
+        arguments[Pref.pausedUntil] = Date.distantFuture.timeIntervalSince1970
+        defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+        captureStore.copyImage(NSImage(data: jpeg)!)
+        check(captureStore.paused && captureStore.items == beforePause && NSImage(pasteboard: pasteboard) != nil,
+              "paused image copy reaches the pasteboard without saving history")
+        arguments[Pref.pausedUntil] = 0
+        if let bundleID = NSWorkspace.shared.frontmostApplication?.bundleIdentifier {
+            arguments[Pref.ignoredApps] = [bundleID]
+            defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+            captureStore.copyImage(NSImage(data: jpeg)!)
+            check(!captureStore.paused && captureStore.items == beforePause, "ignored app image is not recorded")
+            arguments[Pref.ignoredApps] = [String]()
+        }
+        defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+
         let megabyte = 1_048_576
         let needle = "needle-beyond-preview"
         func megabyteText(pattern: String, prefix: String = "", suffix: String = "") -> String {

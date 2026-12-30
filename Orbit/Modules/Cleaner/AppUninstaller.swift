@@ -65,8 +65,8 @@ final class AppUninstaller {
             task = Task {
                 async let size = Task.detached { DiskSize.of(url, guarded: false) }.value
                 var found = await scan(url)
-                // The Tavi app shares its input method's settings and word list with Orbit's 한/영.
-                if bundleID?.hasPrefix("dev.3xhaust.") == true, TaviBridge.shared.installedVersion != nil {
+                let inputMethod = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Input Methods/Tavi.app")
+                if bundleID?.hasPrefix("dev.3xhaust.") == true, FileManager.default.fileExists(atPath: inputMethod.path) {
                     found.removeAll { $0.url.path.localizedCaseInsensitiveContains("tavi") }
                 }
                 appSize = await size

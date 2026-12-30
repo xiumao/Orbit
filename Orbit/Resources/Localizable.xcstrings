@@ -3498,12 +3498,6 @@
         }
       }
     },
-    "APIfmf": {
-      "extractionState": "manual"
-    },
-    "API를": {
-      "extractionState": "manual"
-    },
     "AUD": {
       "extractionState": "manual"
     },
@@ -3889,6 +3883,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "在键盘设置中添加 Tavi"
+          }
+        }
+      }
+    },
+    "Add To-Do": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일 추가"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加待办"
           }
         }
       }
@@ -4616,6 +4627,23 @@
         }
       }
     },
+    "Alert": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒"
+          }
+        }
+      }
+    },
     "Alfred": {
       "extractionState": "manual"
     },
@@ -4687,6 +4715,23 @@
         }
       }
     },
+    "All Projects": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 프로젝트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有项目"
+          }
+        }
+      }
+    },
     "All Release Notes": {
       "extractionState": "manual",
       "localizations": {
@@ -4721,6 +4766,23 @@
         }
       }
     },
+    "All To-Dos": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 할 일"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部待办"
+          }
+        }
+      }
+    },
     "All apps": {
       "extractionState": "manual",
       "localizations": {
@@ -4734,6 +4796,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "所有应用"
+          }
+        }
+      }
+    },
+    "All dates": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 날짜"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部日期"
           }
         }
       }
@@ -5213,6 +5292,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "请在“登录项”中重新允许"
+          }
+        }
+      }
+    },
+    "Allow notifications for Orbit or turn off the alert.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orbit 알림을 허용하거나 알림을 끄세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请允许 Orbit 发送通知，或取消勾选提醒。"
           }
         }
       }
@@ -6141,7 +6237,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple 翻译暂不支持在这两种语言之间翻译。"
+            "value": "Apple 翻译不可用。请在“系统设置 → 通用 → 语言与地区 → 翻译语言”中检查两种语言是否支持并已下载。"
           }
         }
       }
@@ -6582,6 +6678,23 @@
         }
       }
     },
+    "Archive Project": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트 보관"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "归档项目"
+          }
+        }
+      }
+    },
     "Archive Utility": {
       "extractionState": "manual",
       "localizations": {
@@ -6595,6 +6708,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "归档实用工具"
+          }
+        }
+      }
+    },
+    "Archived": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已归档"
+          }
+        }
+      }
+    },
+    "Archived project": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관된 프로젝트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已归档项目"
           }
         }
       }
@@ -7760,6 +7907,23 @@
         }
       }
     },
+    "Blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진행 불가"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已阻塞"
+          }
+        }
+      }
+    },
     "Bluetooth": {
       "extractionState": "manual",
       "localizations": {
@@ -7807,6 +7971,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "模糊"
+          }
+        }
+      }
+    },
+    "Board": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看板"
           }
         }
       }
@@ -8204,6 +8385,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "浏览器自动填充菜单"
+          }
+        }
+      }
+    },
+    "Bug": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버그"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺陷"
           }
         }
       }
@@ -8893,7 +9091,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "취소했어요"
+            "value": "취소됨"
           }
         },
         "zh-Hans": {
@@ -10001,6 +10199,23 @@
         }
       }
     },
+    "Check the title, project and status.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제목, 프로젝트와 상태를 확인하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查标题、项目和状态。"
+          }
+        }
+      }
+    },
     "Check your hair before the call. Nothing is recorded.": {
       "extractionState": "manual",
       "localizations": {
@@ -10369,6 +10584,23 @@
         }
       }
     },
+    "Choose a future time or turn off the alert.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미래 시간을 선택하거나 알림을 끄세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择未来的时间，或取消勾选提醒。"
+          }
+        }
+      }
+    },
     "Choose a password for the export file. It’s needed to import it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -10399,6 +10631,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "选取槽位"
+          }
+        }
+      }
+    },
+    "Choose a unique, nonempty name.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중복되지 않는 이름을 입력하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入未被使用的名称。"
           }
         }
       }
@@ -12127,6 +12376,57 @@
         }
       }
     },
+    "Complete To-Do": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일 완료"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成待办"
+          }
+        }
+      }
+    },
+    "Completed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        }
+      }
+    },
+    "Completion progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료 진행률"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成进度"
+          }
+        }
+      }
+    },
     "Compress": {
       "extractionState": "manual",
       "localizations": {
@@ -13309,6 +13609,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "已复制修正后的文本"
+          }
+        }
+      }
+    },
+    "Could not open the local task database.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 작업 데이터베이스를 열 수 없어요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开本地任务数据库。"
+          }
+        }
+      }
+    },
+    "Could not update to-do": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일을 업데이트할 수 없어요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法更新待办"
           }
         }
       }
@@ -15092,6 +15426,40 @@
         }
       }
     },
+    "Delete To-Do?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일을 삭제할까요?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除待办？"
+          }
+        }
+      }
+    },
+    "Delete status?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상태를 삭제할까요?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除状态？"
+          }
+        }
+      }
+    },
     "Delete “%@”?": {
       "extractionState": "manual",
       "localizations": {
@@ -16067,6 +16435,23 @@
         }
       }
     },
+    "Documentation": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문서"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文档"
+          }
+        }
+      }
+    },
     "Documents": {
       "extractionState": "manual",
       "localizations": {
@@ -16477,6 +16862,23 @@
         }
       }
     },
+    "Drag cards between columns to change status.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드를 다른 열로 드래그하여 상태를 변경하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动卡片到其他列即可更改状态。"
+          }
+        }
+      }
+    },
     "Drag files anywhere and press Shift: the ring opens under the pointer. Press Shift again for Tools, then drop on what you want.": {
       "extractionState": "manual",
       "localizations": {
@@ -16766,6 +17168,23 @@
         }
       }
     },
+    "Drag to reorder": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드래그하여 순서 변경"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动调整顺序"
+          }
+        }
+      }
+    },
     "Drag to share": {
       "extractionState": "manual",
       "localizations": {
@@ -16864,6 +17283,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "毛毛雨"
+          }
+        }
+      }
+    },
+    "Drop a card here": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드를 여기에 놓으세요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖放卡片到这里"
           }
         }
       }
@@ -16980,6 +17416,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "迪拜"
+          }
+        }
+      }
+    },
+    "Due date": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마감일"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截止日期"
           }
         }
       }
@@ -17163,6 +17616,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑文本片段"
+          }
+        }
+      }
+    },
+    "Edit To-Do": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일 편집"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑待办"
           }
         }
       }
@@ -18249,6 +18719,23 @@
         }
       }
     },
+    "Example: Fix login #Orbit !0 /bug": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예: 로그인 수정 #Orbit !0 /bug"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示例：明天下午3点修复登录异常 #Orbit !0 /bug"
+          }
+        }
+      }
+    },
     "Examples": {
       "extractionState": "manual",
       "localizations": {
@@ -19173,6 +19660,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "个人收藏"
+          }
+        }
+      }
+    },
+    "Feature": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기능"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需求"
           }
         }
       }
@@ -21274,19 +21778,53 @@
     "Google": {
       "extractionState": "manual"
     },
-    "Google didn’t answer. Try again in a moment.": {
+    "Google is rate limiting translations. Try again later.": {
       "extractionState": "manual",
       "localizations": {
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google이 응답하지 않아요. 잠시 후 다시 시도하세요."
+            "value": "Google 번역 요청이 너무 많아요. 잠시 후 다시 시도하세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google 未响应。请稍后重试。"
+            "value": "Google 翻译请求过于频繁，请稍后重试。"
+          }
+        }
+      }
+    },
+    "Google returned no readable translation. Try another engine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google의 번역 결과를 읽지 못했어요. 다른 번역 엔진을 선택하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google 未返回有效译文，请切换翻译引擎。"
+          }
+        }
+      }
+    },
+    "Google translation failed (HTTP %ld). Try another engine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google 번역 실패(HTTP %ld). 다른 번역 엔진을 선택하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google 翻译失败（HTTP %ld），请切换翻译引擎。"
           }
         }
       }
@@ -22644,6 +23182,23 @@
     "Icon\\r": {
       "extractionState": "manual"
     },
+    "Idea": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이디어"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灵感"
+          }
+        }
+      }
+    },
     "Identities": {
       "extractionState": "manual",
       "localizations": {
@@ -22987,6 +23542,23 @@
         }
       }
     },
+    "Important": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重要"
+          }
+        }
+      }
+    },
     "Imported": {
       "extractionState": "manual",
       "localizations": {
@@ -23051,6 +23623,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "导入…"
+          }
+        }
+      }
+    },
+    "Improvement": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개선"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "优化"
           }
         }
       }
@@ -23136,6 +23725,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "在“密码”中选择“文件 › 导出所有密码…”。"
+          }
+        }
+      }
+    },
+    "In Progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진행 중"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进行中"
           }
         }
       }
@@ -23258,6 +23864,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "在韩语输入模式下，以字母结尾的关键词会在按下空格键后展开，因为需要先完成音节输入。"
+          }
+        }
+      }
+    },
+    "Inbox": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "받은 편지함"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收件箱"
+          }
+        }
+      }
+    },
+    "Includes overdue to-dos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기한이 지난 할 일도 포함해요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含尚未完成的逾期任务。"
           }
         }
       }
@@ -24005,6 +24645,23 @@
     "Jekyll": {
       "extractionState": "manual"
     },
+    "Jump to column": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열로 이동"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳转到列"
+          }
+        }
+      }
+    },
     "Jupyter": {
       "extractionState": "manual"
     },
@@ -24135,6 +24792,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "让 Mac 保持唤醒"
+          }
+        }
+      }
+    },
+    "Keep To-Dos on Top": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일 창을 항상 위에 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置顶待办窗口"
           }
         }
       }
@@ -25794,7 +26468,7 @@
     "Library/Logs/Orbit/scrolling.log": {
       "extractionState": "manual"
     },
-    "Library/Logs/Orbit/spell.log": {
+    "Library/Logs/Orbit/selection.log": {
       "extractionState": "manual"
     },
     "Library/Mail": {
@@ -26118,6 +26792,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "用于运行容器的 Linux 虚拟机。"
+          }
+        }
+      }
+    },
+    "List": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表"
           }
         }
       }
@@ -27281,6 +27972,40 @@
         }
       }
     },
+    "Manage Projects": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트 관리"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理项目"
+          }
+        }
+      }
+    },
+    "Manage Statuses": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상태 관리"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理状态"
+          }
+        }
+      }
+    },
     "Manages app lifecycles and their resource budgets.": {
       "extractionState": "manual",
       "localizations": {
@@ -27305,6 +28030,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "马尼拉"
+          }
+        }
+      }
+    },
+    "Manual order": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수동 정렬"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动排序"
+          }
+        }
+      }
+    },
+    "Mark Incomplete": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미완료로 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标为未完成"
           }
         }
       }
@@ -28354,6 +29113,23 @@
         }
       }
     },
+    "More actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추가 동작"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多操作"
+          }
+        }
+      }
+    },
     "More slots": {
       "extractionState": "manual",
       "localizations": {
@@ -28415,6 +29191,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "翻译最自然。免费 API 密钥每月可翻译 50 万个字符。"
+          }
+        }
+      }
+    },
+    "Most used": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용 횟수순"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按次数排序"
           }
         }
       }
@@ -28521,6 +29314,23 @@
         }
       }
     },
+    "Move Down": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래로 이동"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下移"
+          }
+        }
+      }
+    },
     "Move Reference": {
       "extractionState": "manual",
       "localizations": {
@@ -28551,6 +29361,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "将 Tavi.app 移到废纸篓"
+          }
+        }
+      }
+    },
+    "Move Up": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위로 이동"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上移"
+          }
+        }
+      }
+    },
+    "Move all to-dos out of this status first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 이 상태의 할 일을 다른 상태로 옮기세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先将使用此状态的待办改为其他状态。"
           }
         }
       }
@@ -28806,6 +29650,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "移至上一台显示器"
+          }
+        }
+      }
+    },
+    "Move to status": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상태 변경"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移至状态"
           }
         }
       }
@@ -29738,6 +30599,23 @@
         }
       }
     },
+    "New To-Do": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 할 일"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建待办"
+          }
+        }
+      }
+    },
     "New York": {
       "extractionState": "manual",
       "localizations": {
@@ -29847,6 +30725,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "下一个标签页"
+          }
+        }
+      }
+    },
+    "Next week": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 주"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一周"
           }
         }
       }
@@ -30197,6 +31092,23 @@
         }
       }
     },
+    "No matching to-dos": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일치하는 할 일이 없어요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到匹配的待办"
+          }
+        }
+      }
+    },
     "No more events today": {
       "extractionState": "manual",
       "localizations": {
@@ -30448,6 +31360,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "未找到文本"
+          }
+        }
+      }
+    },
+    "No to-dos in this view": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표시할 할 일이 없어요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这里还没有待办"
           }
         }
       }
@@ -35250,6 +36179,23 @@
     "PerformanceStatistics": {
       "extractionState": "manual"
     },
+    "Permanently delete “%@”?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’을(를) 영구적으로 삭제할까요?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要永久删除“%@”吗？"
+          }
+        }
+      }
+    },
     "Permissions": {
       "extractionState": "manual",
       "localizations": {
@@ -36679,6 +37625,23 @@
         }
       }
     },
+    "Previous week": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 주"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一周"
+          }
+        }
+      }
+    },
     "PrimaryUsage": {
       "extractionState": "manual"
     },
@@ -36715,6 +37678,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "打印机与扫描仪"
+          }
+        }
+      }
+    },
+    "Priority": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "우선순위"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "优先级"
           }
         }
       }
@@ -36920,6 +37900,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "进度"
+          }
+        }
+      }
+    },
+    "Project": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目"
+          }
+        }
+      }
+    },
+    "Project name": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트 이름"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目名称"
+          }
+        }
+      }
+    },
+    "Projects and tasks stored on this Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트와 할 일은 이 Mac에만 저장돼요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目和待办仅保存在这台 Mac 上。"
           }
         }
       }
@@ -38445,6 +39476,23 @@
         }
       }
     },
+    "Remove date": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "날짜 지우기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除日期"
+          }
+        }
+      }
+    },
     "Remove from Favorites": {
       "extractionState": "manual",
       "localizations": {
@@ -38845,6 +39893,23 @@
         }
       }
     },
+    "Research": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "조사"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调研"
+          }
+        }
+      }
+    },
     "Reset": {
       "extractionState": "manual",
       "localizations": {
@@ -39134,6 +40199,23 @@
         }
       }
     },
+    "Restore Project": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트 복원"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复项目"
+          }
+        }
+      }
+    },
     "Restore Sleep": {
       "extractionState": "manual",
       "localizations": {
@@ -39238,6 +40320,23 @@
     },
     "Retry-After": {
       "extractionState": "manual"
+    },
+    "Return to add · Esc to cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return으로 추가 · Esc로 취소"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回车添加 · Esc 取消"
+          }
+        }
+      }
     },
     "Reused passwords": {
       "extractionState": "manual",
@@ -41412,6 +42511,23 @@
         }
       }
     },
+    "Search to-dos": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일 검색"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索待办"
+          }
+        }
+      }
+    },
     "Seattle": {
       "extractionState": "manual",
       "localizations": {
@@ -42832,6 +43948,23 @@
         }
       }
     },
+    "Show To-Dos": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일 보기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看待办"
+          }
+        }
+      }
+    },
     "Show a banner": {
       "extractionState": "manual",
       "localizations": {
@@ -42879,6 +44012,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示全部 %ld 个 App"
+          }
+        }
+      }
+    },
+    "Show all statuses": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 상태 열 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示所有状态列"
           }
         }
       }
@@ -43171,6 +44321,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示预览"
+          }
+        }
+      }
+    },
+    "Show screenshot preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스크린샷 미리보기 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示截图预览"
           }
         }
       }
@@ -43985,6 +45152,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "最小"
+          }
+        }
+      }
+    },
+    "Smart List": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스마트 목록"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能列表"
+          }
+        }
+      }
+    },
+    "Smart input": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스마트 입력"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能识别"
           }
         }
       }
@@ -44939,6 +46140,23 @@
     "Stats": {
       "extractionState": "manual"
     },
+    "Status": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상태"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态"
+          }
+        }
+      }
+    },
     "Status card": {
       "extractionState": "manual",
       "localizations": {
@@ -44952,6 +46170,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "状态卡片"
+          }
+        }
+      }
+    },
+    "Status name": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상태 이름"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状态名称"
           }
         }
       }
@@ -46143,6 +47378,40 @@
     },
     "Tart": {
       "extractionState": "manual"
+    },
+    "Task": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务"
+          }
+        }
+      }
+    },
+    "Task type": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업 유형"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务类型"
+          }
+        }
+      }
     },
     "Tavi": {
       "extractionState": "manual"
@@ -48198,6 +49467,23 @@
         }
       }
     },
+    "This to-do changed. Reopen it to see the latest version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일이 변경되었어요. 다시 열어 최신 내용을 확인하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此待办已更改，请重新打开查看最新内容。"
+          }
+        }
+      }
+    },
     "This version": {
       "extractionState": "manual",
       "localizations": {
@@ -48228,6 +49514,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "此视频没有音频。"
+          }
+        }
+      }
+    },
+    "This week": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 주"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本周"
           }
         }
       }
@@ -48441,6 +49744,23 @@
     },
     "Tiler Utilization %": {
       "extractionState": "manual"
+    },
+    "Time": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시간"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间"
+          }
+        }
+      }
     },
     "Time Machine": {
       "extractionState": "manual"
@@ -48686,6 +50006,40 @@
     "Tiếng Việt": {
       "extractionState": "manual"
     },
+    "To Do": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待处理"
+          }
+        }
+      }
+    },
+    "To Verify": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "검증 대기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待验证"
+          }
+        }
+      }
+    },
     "To open it with Windows’ own File Explorer, pick ZipCrypto.": {
       "extractionState": "manual",
       "localizations": {
@@ -48716,6 +50070,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "恢复步骤：复制密码库文件（Orbit › 密码 › 备份密码库），在新 Mac 上安装 Orbit，选择“从应急包恢复”，然后输入密钥和主密码。"
+          }
+        }
+      }
+    },
+    "To-Do added": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일을 추가했어요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已添加待办"
+          }
+        }
+      }
+    },
+    "To-Do view": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일 보기 방식"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待办视图"
+          }
+        }
+      }
+    },
+    "To-Dos": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待办事项"
           }
         }
       }
@@ -48753,6 +50158,12 @@
           }
         }
       }
+    },
+    "Todo": {
+      "extractionState": "manual"
+    },
+    "Todo.store": {
+      "extractionState": "manual"
     },
     "Toggle Dark Mode": {
       "extractionState": "manual",
@@ -52713,6 +54124,23 @@
         }
       }
     },
+    "Weekly board": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주간 작업 보드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周任务看板"
+          }
+        }
+      }
+    },
     "Weight": {
       "extractionState": "manual",
       "localizations": {
@@ -52865,6 +54293,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS 和 Apple App 保存在个人资源库中的数据，包括聚焦、Siri、iCloud、照片分析数据等。"
+          }
+        }
+      }
+    },
+    "What needs doing?": {
+      "extractionState": "manual",
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무엇을 해야 하나요?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要做什么？"
           }
         }
       }
@@ -54600,13 +56045,22 @@
     "\\u{FEFF}": {
       "extractionState": "manual"
     },
-    "] as? String ?? ": {
-      "extractionState": "manual"
-    },
     "]).prefix(300))": {
       "extractionState": "manual"
     },
     "^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$": {
+      "extractionState": "manual"
+    },
+    "^([1-9][0-9]{0,3})\\s*(分钟|小时)后\\s*": {
+      "extractionState": "manual"
+    },
+    "^(今天|明天|后天|今晚|明晚|明早|今早|(?:下周|这周|周|星期)[一二三四五六日天])\\s*": {
+      "extractionState": "manual"
+    },
+    "^(凌晨|早上|上午|中午|下午|傍晚|晚上)?\\s*([01]?[0-9]|2[0-3]|十[一二]?|[零一二两三四五六七八九])(?:[:：]([0-5][0-9])|点(?:([0-5]?[0-9])分?|半)?)(?![0-9分半:：])\\s*": {
+      "extractionState": "manual"
+    },
+    "^(凌晨|早上|上午|中午|下午|傍晚|晚上)?\\s*\\d+[:：点]": {
       "extractionState": "manual"
     },
     "^\\d{3,4}$": {
@@ -54970,6 +56424,9 @@
       "extractionState": "manual"
     },
     "capture.saveFolder": {
+      "extractionState": "manual"
+    },
+    "capture.showPreview": {
       "extractionState": "manual"
     },
     "capture.thumbnailCorner": {
@@ -56911,6 +58368,9 @@
     "snippets.inTerminals": {
       "extractionState": "manual"
     },
+    "snippets.sortOrder": {
+      "extractionState": "manual"
+    },
     "software update macos 업데이트": {
       "extractionState": "manual"
     },
@@ -56918,18 +58378,6 @@
       "extractionState": "manual"
     },
     "sound audio volume output input 사운드 소리": {
-      "extractionState": "manual"
-    },
-    "spell spelling check grammar proofread typo spacing languagetool grammarly 맞춤법 검사 띄어쓰기 문법 교정 오타 맞춤법 검사기": {
-      "extractionState": "manual"
-    },
-    "spell.closeAfterReplace": {
-      "extractionState": "manual"
-    },
-    "spell.tripleCopy": {
-      "extractionState": "manual"
-    },
-    "spell.web.offerDismissed": {
       "extractionState": "manual"
     },
     "stacked away": {
@@ -57096,6 +58544,12 @@
       "extractionState": "manual"
     },
     "tiptap with moving rest finger": {
+      "extractionState": "manual"
+    },
+    "todo task project checklist 待办 任务 项目 할 일 프로젝트": {
+      "extractionState": "manual"
+    },
+    "todo:": {
       "extractionState": "manual"
     },
     "tokyo 도쿄 동경": {

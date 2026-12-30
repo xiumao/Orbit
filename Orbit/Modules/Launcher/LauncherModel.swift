@@ -70,7 +70,7 @@ final class LauncherModel {
 
     private func run(_ action: LauncherAction) {
         // Window titles and ports come and go (every web page has one); remembering them would only grow the table.
-        if let id = selected?.id, !id.hasPrefix("win."), !id.hasPrefix("port.") { Frecency.bump(id) }
+        if let id = selected?.id, !id.hasPrefix("win."), !id.hasPrefix("port."), !id.hasPrefix("todo:") { Frecency.bump(id) }
         onDismiss()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { action.perform() }
     }
@@ -163,6 +163,15 @@ final class LauncherModel {
             .prefix(5)
             .map { menu($0.0) }
 
+        let tasks = TodoStore.shared
+        result += tasks.results(query: q, limit: 5).map { item in
+            let id = item.id
+            let subtitle = [tasks.project(item.projectID).name, tasks.status(item.statusID).name, "P\(item.priority)"].joined(separator: " · ")
+            return LauncherItem(id: "todo:" + id, title: item.title, subtitle: subtitle,
+                                icon: .symbol(item.kind.symbol, Palette.accent), section: "To-Dos", actions: [
+                LauncherAction(title: "Edit To-Do", symbol: "pencil") { TodoPanel.shared.edit(id: id) },
+            ])
+        }
         result += SnippetStore.shared.launcherItems(for: q)
         result += ClipboardStore.shared.search(q).prefix(best >= Fuzzy.substring ? 3 : 5).map(clip)
         result += SmartAnswers.trailing(for: q)

@@ -19,12 +19,16 @@ needed. No automatic transfer of that system registration is promised.
 
 ## Build and publish
 
+Give every distinct build handed to users a new version, including local ZIPs.
+Increment the patch version for fixes, the minor version for features, and the
+build number for every delivery. Name local packages `Orbit-<version>-<build>-<arch>.zip`
+using the values from the built app. Keep the public updater asset name in step 5.
+
 1. Update `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml`,
    run `xcodegen generate`, and commit both the spec and generated project.
 2. Build Debug and run `python3 tools/regressions/check-metadata.py`, the updater
    regression and the tests for the changed modules. Merge the PR into `main`.
-3. Build the merged source with a verified Tavi helper (`tools/fetch-tavi.sh`)
-   and the signing identity for team `UM52UU4B7L`. Release is universal:
+3. Build the merged source with the signing identity for team `UM52UU4B7L`. Release is universal:
    `xcodebuild -project Orbit.xcodeproj -scheme Orbit -configuration Release
    -destination 'generic/platform=macOS' -derivedDataPath build-rel
    ONLY_ACTIVE_ARCH=NO build`. A host-specific destination can omit Intel even

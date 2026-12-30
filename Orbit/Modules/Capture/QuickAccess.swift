@@ -29,6 +29,8 @@ final class QuickAccess {
     var onTop: Bool { (Pref.defaults.string(forKey: Pref.captureThumbnailCorner) ?? "").hasPrefix("top") }
 
     func add(_ capture: Capture, keep: Bool = false) {
+        let showPreview = Pref.defaults.object(forKey: Pref.captureShowPreview) as? Bool ?? true
+        guard showPreview || capture.opensExternally else { return }
         if keep { kept.insert(capture.id) }
         withAnimation(Motion.adaptive(Motion.panelEnter)) {
             items.removeAll { $0.id == capture.id }
@@ -44,6 +46,10 @@ final class QuickAccess {
         if on { timers.values.forEach { $0.cancel() }; timers.removeAll() }
         else { items.forEach(scheduleDismiss) }
         layout()
+    }
+
+    func dismissScreenshots() {
+        items.filter { !$0.opensExternally }.forEach(dismiss)
     }
 
     func dismiss(_ capture: Capture) {

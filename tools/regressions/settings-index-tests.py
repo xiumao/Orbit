@@ -6,7 +6,11 @@ import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
-entries = runpy.run_path(str(root / 'tools/settings_index.py'))['entries']
+index = runpy.run_path(str(root / 'tools/settings_index.py'))
+entries = index['entries']
+assert not any(entry['page'] in {'spell', 'input'} or 'Tavi' in entry['title'] for entry in entries)
+assert 'spellCheck' not in {action['id'] for action in index['actions']}
+assert any(action['id'] == 'translate' for action in index['actions'])
 
 
 def entry(title, kind):
@@ -33,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix='orbit-settings-search-') as scratch:
     main = scratch / 'main.swift'
     main.write_text(r'''import Foundation
 var failures = 0
-for (query, page) in [("快捷键", "shortcuts"), ("剪贴板", "clipboard"), ("简体中文", "general"), ("保存到文件夹", "capture")] {
+for (query, page) in [("快捷键", "shortcuts"), ("剪贴板", "clipboard"), ("简体中文", "general"), ("保存到文件夹", "capture"), ("显示截图预览", "capture"), ("待办事项", "todos"), ("看板", "todos")] {
     if SettingsSearch.search(query).first?.entry?.page != page {
         print("FAIL: \(query) must find \(page)")
         failures += 1
@@ -41,6 +45,10 @@ for (query, page) in [("快捷键", "shortcuts"), ("剪贴板", "clipboard"), ("
 }
 if SettingsSearch.search("区域截图").first?.target != .action("captureArea") {
     print("FAIL: 区域截图 must find Capture Area")
+    failures += 1
+}
+if SettingsSearch.search("添加待办").first?.target != .action("addTodo") {
+    print("FAIL: 添加待办 must find Add To-Do")
     failures += 1
 }
 for query in ["캘린더", "음악"] {

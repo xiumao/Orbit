@@ -409,34 +409,6 @@ enum SelectionReader {
     }
 }
 
-/// Everything on the clipboard, to put back after Orbit borrowed it.
-struct PasteboardSnapshot {
-    static let transient = NSPasteboard.PasteboardType("org.nspasteboard.TransientType")
-    private let items: [[NSPasteboard.PasteboardType: Data]]
-
-    @MainActor init(_ pb: NSPasteboard) {
-        items = (pb.pasteboardItems ?? []).map { item in
-            var d: [NSPasteboard.PasteboardType: Data] = [:]
-            for t in item.types { if let data = item.data(forType: t) { d[t] = data } }
-            return d
-        }
-    }
-
-    @MainActor func restore(to pb: NSPasteboard) {
-        pb.clearContents()
-        if !items.isEmpty {
-            pb.writeObjects(items.map { types in
-                let item = NSPasteboardItem()
-                for (t, data) in types { item.setData(data, forType: t) }
-                // The user's own clip coming back — not a new copy for the history.
-                item.setData(Data(), forType: Self.transient)
-                return item
-            })
-        }
-        ClipboardStore.shared.markOwnWrite()
-    }
-}
-
 // MARK: - Card
 
 struct SpellCard: View {

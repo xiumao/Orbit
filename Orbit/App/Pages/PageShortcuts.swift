@@ -25,6 +25,7 @@ struct PageShortcuts: View {
             [.captureArea, .captureWindow, .captureScreen, .captureText, .captureRepeat, .captureScrolling, .captureTimed, .pinLastCapture,
              .recentCaptures, .colorPicker, .recordArea, .recordWindow, .recordScreen, .stopRecording]
         case .clipboard: [.clipboard, .shelf]
+        case .todos: [.addTodo, .showTodos]
         case .windows: OrbitAction.allCases.filter { $0.windowLayout != nil }
         case .translate: [.translate]
         case .snippets: [.snippets]

@@ -99,7 +99,7 @@ enum SelectionReplacer {
         guard AXIsProcessTrusted() else {
             write(output, to: pb)
             Toast.show("Copied", symbol: "doc.on.doc.fill", detail: "Allow Accessibility to paste directly")
-            SpellLog.write("\(feature) replace path=copied-no-ax")
+            SelectionLog.write("\(feature) replace path=copied-no-ax")
             return .copied
         }
         let target = anchor?.app ?? fallback
@@ -119,7 +119,7 @@ enum SelectionReplacer {
 
         guard let anchor else {
             await paste(output, pb)
-            SpellLog.write("\(feature) replace app=\(bundle) path=paste-no-anchor")
+            SelectionLog.write("\(feature) replace app=\(bundle) path=paste-no-anchor")
             return .replaced
         }
         let restored = anchor.range != nil && anchor.restore()
@@ -133,22 +133,22 @@ enum SelectionReplacer {
         switch matches {
         case true?:
             if anchor.setSelectedText(text) {
-                SpellLog.write("\(feature) replace \(detail) path=ax-set")
+                SelectionLog.write("\(feature) replace \(detail) path=ax-set")
                 return .replaced
             }
             await paste(text, pb)
-            SpellLog.write("\(feature) replace \(detail) path=paste-verified")
+            SelectionLog.write("\(feature) replace \(detail) path=paste-verified")
             return .replaced
         case nil:
             // The app won't say what's selected (no text element, or it doesn't share it): the
             // selection is most likely still there, as it was when the text was copied.
             await paste(text, pb)
-            SpellLog.write("\(feature) replace \(detail) path=paste-unverified")
+            SelectionLog.write("\(feature) replace \(detail) path=paste-unverified")
             return .replaced
         case false?:
             write(output, to: pb)
             Toast.show("The selection was lost, so it’s copied", symbol: "doc.on.doc.fill", detail: "Press ⌘V to paste it")
-            SpellLog.write("\(feature) replace \(detail) path=copied-selection-lost")
+            SelectionLog.write("\(feature) replace \(detail) path=copied-selection-lost")
             return .copied
         }
     }
@@ -183,9 +183,9 @@ enum SelectionReplacer {
 }
 
 /// Which way 바꾸기 went, for diagnosis. Never the text itself.
-enum SpellLog {
+enum SelectionLog {
     static let url: URL = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Logs/Orbit/spell.log")
+        .appendingPathComponent("Library/Logs/Orbit/selection.log")
 
     static func write(_ line: String) {
         let stamp = ISO8601DateFormatter().string(from: Date())
@@ -204,5 +204,32 @@ enum SpellLog {
            let all = try? String(contentsOf: url, encoding: .utf8) {
             try? String(all.suffix(128_000)).write(to: url, atomically: true, encoding: .utf8)
         }
+    }
+}
+
+struct PasteboardSnapshot {
+    static let transient = NSPasteboard.PasteboardType("org.nspasteboard.TransientType")
+    private let items: [[NSPasteboard.PasteboardType: Data]]
+
+    @MainActor init(_ pb: NSPasteboard) {
+        items = (pb.pasteboardItems ?? []).map { item in
+            var values: [NSPasteboard.PasteboardType: Data] = [:]
+            for type in item.types { if let data = item.data(forType: type) { values[type] = data } }
+            return values
+        }
+    }
+
+    @MainActor func restore(to pb: NSPasteboard) {
+        pb.clearContents()
+        if !items.isEmpty {
+            pb.writeObjects(items.map { types in
+                let item = NSPasteboardItem()
+                for (type, data) in types { item.setData(data, forType: type) }
+                // The user's own clip coming back — not a new copy for the history.
+                item.setData(Data(), forType: Self.transient)
+                return item
+            })
+        }
+        ClipboardStore.shared.markOwnWrite()
     }
 }

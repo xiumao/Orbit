@@ -35,6 +35,7 @@ enum Pref {
     static let captureAutoCopy = "capture.autoCopy"
     static let captureAutoSave = "capture.autoSave"
     static let captureSound = "capture.sound"
+    static let captureShowPreview = "capture.showPreview"
     static let captureThumbnailSeconds = "capture.thumbnailSeconds"
     /// Which screen corner screenshot previews appear in: bottomLeft, bottomRight, topLeft, topRight.
     static let captureThumbnailCorner = "capture.thumbnailCorner"
@@ -63,21 +64,6 @@ enum Pref {
     static let translateFontSize = "translate.fontSize"
     static let translateShowSource = "translate.showSource"
     static let translateCloseOnBlur = "translate.closeOnBlur"
-    static let spellEnabled = "spell.enabled"
-    /// SpellEngine raw value; unset means Apple Intelligence when it's available.
-    static let spellEngine = "spell.engine"
-    /// The engine for Korean text (the other key is for everything else).
-    static let spellKoreanEngine = "spell.engine.ko"
-    /// The user agreed to send Korean text to the Daum and Naver web checkers.
-    static let spellWebConsent = "spell.web.consent"
-    /// Daum and Naver together, fixes merged.
-    static let spellCombine = "spell.combine"
-    /// The card's offer of the web checkers was dismissed.
-    static let spellWebOfferDismissed = "spell.web.offerDismissed"
-    static let spellTripleCopy = "spell.tripleCopy"
-    static let spellCloseAfterReplace = "spell.closeAfterReplace"
-    /// Words spell check never changes.
-    static let spellIgnored = "spell.ignored"
     static let calendarEnabled = "menubar.calendar"
     /// The planet (SwiftUI MenuBarExtra). Off by default: the ✦, the ring and shortcuts reach Orbit.
     static let showOrbitIcon = "menubar.showOrbitIcon"
@@ -110,6 +96,7 @@ enum Pref {
             captureAutoCopy: true,
             captureAutoSave: true,
             captureSound: true,
+            captureShowPreview: true,
             captureThumbnailSeconds: 8.0,
             captureKeyHints: true,
             windowGap: 0.0,
@@ -124,17 +111,12 @@ enum Pref {
             translateDoubleCopy: true,
             translateInterval: 0.4,
             translateEngine: "google",
-            translatePrimary: "ko",
+            translatePrimary: Bundle.main.preferredLocalizations.first == "zh-Hans" ? "zh-CN" : "ko",
             translateSecondary: "en",
             translateFormality: "auto",
             translateFontSize: 16.0,
             translateShowSource: true,
             translateCloseOnBlur: true,
-            spellEnabled: true,
-            spellTripleCopy: false,
-            spellWebConsent: false,
-            spellCombine: false,
-            spellCloseAfterReplace: true,
             calendarEnabled: true,
             calendarStyle: "date",
             calendarIcon: "none",

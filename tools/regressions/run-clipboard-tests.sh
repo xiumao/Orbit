@@ -19,4 +19,5 @@ swiftc -parse-as-library -I "$products" -F "$products" \
     -Xlinker -rpath -Xlinker "$products/Orbit.app/Contents/MacOS" \
     -Xlinker -rpath -Xlinker "$library_directory" \
     "$library" tools/regressions/clipboard-tests.swift -o "$output/clipboard-tests"
-"$output/clipboard-tests" "$output"
+home=$(mktemp -d "$output/home.XXXXXXXX")
+CFFIXED_USER_HOME="$home" HOME="$home" "$output/clipboard-tests" "$output"

@@ -10,6 +10,7 @@ struct CapturePage: View {
     @AppStorage(Pref.captureAutoCopy) private var autoCopy = true
     @AppStorage(Pref.captureAutoSave) private var autoSave = true
     @AppStorage(Pref.captureSound) private var sound = true
+    @AppStorage(Pref.captureShowPreview) private var showPreview = true
     @AppStorage(Pref.captureThumbnailSeconds) private var seconds = 8.0
     @AppStorage(Pref.captureThumbnailCorner) private var corner = "bottomLeft"
     @AppStorage(Pref.captureSaveFolder) private var folder = ""
@@ -60,18 +61,30 @@ struct CapturePage: View {
                 RowDivider()
                 SettingsRow(title: "Play sound", symbol: "speaker.wave.2") { Toggle("", isOn: $sound).toggleStyle(.switch).labelsHidden() }
                 RowDivider()
-                SettingsRow(title: "Keep preview on screen", subtitle: "Hovering keeps it open.", symbol: "hourglass") {
-                    ChipPicker(selection: $seconds, options: [(5.0, "5s"), (8.0, "8s"), (15.0, "15s"), (0.0, "Until closed")])
+                SettingsRow(title: "Show screenshot preview", symbol: "photo.on.rectangle") {
+                    Toggle("", isOn: $showPreview).toggleStyle(.switch).labelsHidden()
+                        .onChange(of: showPreview) { _, enabled in
+                            if !enabled { QuickAccess.shared.dismissScreenshots() }
+                        }
                 }
-                RowDivider()
-                SettingsRow(title: "Preview position", subtitle: "Pick a corner. Swipe a preview toward the screen edge to dismiss it.", symbol: "rectangle.inset.bottomright.filled") {
-                    HStack(spacing: 12) {
-                        PreviewCornerPicker(corner: $corner)
-                        Button("Preview") { QuickAccess.shared.showSample() }
-                            .buttonStyle(PillButtonStyle(prominent: false))
-                            .hoverHint("Shows a preview in that corner for a moment".loc)
+                Group {
+                    RowDivider()
+                    SettingsRow(title: "Keep preview on screen", subtitle: "Hovering keeps it open.", symbol: "hourglass") {
+                        ChipPicker(selection: $seconds, options: [(5.0, "5s"), (8.0, "8s"), (15.0, "15s"), (0.0, "Until closed")])
+                    }
+                    RowDivider()
+                    SettingsRow(title: "Preview position", subtitle: "Pick a corner. Swipe a preview toward the screen edge to dismiss it.", symbol: "rectangle.inset.bottomright.filled") {
+                        HStack(spacing: 12) {
+                            PreviewCornerPicker(corner: $corner)
+                            Button("Preview") { QuickAccess.shared.showSample() }
+                                .buttonStyle(PillButtonStyle(prominent: false))
+                                .hoverHint("Shows a preview in that corner for a moment".loc)
+                        }
                     }
                 }
+                .disabled(!showPreview)
+                .allowsHitTesting(showPreview)
+                .opacity(showPreview ? 1 : 0.5)
             }
 
             VStack(alignment: .leading, spacing: 10) {
@@ -439,10 +452,11 @@ struct ShortcutsPage: View {
                 Button("Reset All") { KeyboardShortcuts.resetAll() }.buttonStyle(PillButtonStyle(prominent: false))
             }
             group("Orbit", [(.ring, "Orbit Ring", "circle.dashed"), (.launcher, "Launcher", "command"), (.clipboard, "Clipboard history", "doc.on.clipboard")])
+            group("To-Dos", [(.addTodo, "Add To-Do", "plus.circle"), (.showTodos, "Show To-Dos", "checklist")])
             group("Capture", [OrbitAction.captureArea, .captureWindow, .captureScreen, .captureText, .captureRepeat, .recentCaptures].map { ($0.shortcutName!, $0.title, $0.symbol) })
             group("Record Video", [OrbitAction.recordArea, .recordWindow, .recordScreen, .stopRecording].map { ($0.shortcutName!, $0.title, $0.symbol) })
             group("Windows", OrbitAction.allCases.filter { $0.windowLayout != nil }.map { ($0.shortcutName!, $0.title, $0.symbol) })
-            group("Tools", [OrbitAction.translate, .spellCheck, .colorPicker, .captureTimed, .shelf, .keepAwake, .pinLastCapture, .hideMenuBarIcons].map { ($0.shortcutName!, $0.title, $0.symbol) })
+            group("Tools", [OrbitAction.translate, .colorPicker, .captureTimed, .shelf, .keepAwake, .pinLastCapture, .hideMenuBarIcons].map { ($0.shortcutName!, $0.title, $0.symbol) })
             group("Mac", OrbitAction.allCases.filter { $0.group == "System" }.map { ($0.shortcutName!, $0.title, $0.symbol) })
         }
     }
@@ -613,7 +627,7 @@ struct GeneralPage: View {
                 Image(nsImage: Brand.logo).resizable().frame(width: 64, height: 64)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Orbit").font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink)
-                    Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+                    Text("Version %@".loc(Updater.shared.displayVersion))
                         .font(.system(size: 12)).foregroundStyle(Palette.inkSecondary)
                     Text("Every Mac utility, all in one.")
                         .font(.system(size: 12)).foregroundStyle(Palette.inkSecondary)
@@ -648,7 +662,7 @@ private struct UpdatesGroup: View {
 
     var body: some View {
         SettingsGroup(title: "Updates", footer: updater.isDevBuild ? "Development build — installing is off" : nil) {
-            SettingsRow(title: "Version %@".loc(updater.currentVersion), subtitle: summary, symbol: "arrow.down.circle") {
+            SettingsRow(title: "Version %@".loc(updater.displayVersion), subtitle: summary, symbol: "arrow.down.circle") {
                 if case .available(let release) = updater.status, updater.isDevBuild {
                     // A development build can't replace itself; a greyed-out Install read as broken.
                     Button("Download %@".loc(release.version)) { NSWorkspace.shared.open(release.page) }
@@ -680,13 +694,6 @@ private struct UpdatesGroup: View {
             SettingsRow(title: "Install updates automatically", subtitle: "Off: Orbit asks first and shows what’s new.", symbol: "arrow.down.app") {
                 Toggle("", isOn: $updater.autoInstall).toggleStyle(.switch).labelsHidden()
                     .disabled(!updater.autoCheck)
-            }
-            if TaviBridge.shared.installedVersion != nil {
-                RowDivider()
-                SettingsRow(title: "Update Tavi too", subtitle: "Keeps automatic 한/영 on Tavi’s newest release.", symbol: "character.bubble") {
-                    Toggle("", isOn: Binding(get: { TaviBridge.shared.autoUpdate }, set: { TaviBridge.shared.autoUpdate = $0 }))
-                        .toggleStyle(.switch).labelsHidden()
-                }
             }
         }
         .animation(.spring(duration: 0.3), value: updater.status)

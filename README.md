@@ -64,9 +64,9 @@ Black and white, with a single orange accent. Native SwiftUI + AppKit, no Electr
 | 🔍 **Launcher** | ⌥Space. Apps, Orbit commands, open windows, the front app's menu commands, files, calculator, units, currency, clipboard and snippets — all from one search field. |
 | 📸 **Capture** | Area, window, full screen, timed and scrolling captures (keeps up with fast scrolls). Selection keys: ⇧ lock ratio, ⌥ from center, Space to move, Tab for presets, R for the last area, and C/S/E/P/T/V/L to pick what happens. Screen recording with click highlights. An editor with arrows, text, blur, pixelate, spotlight, magnifier, ruler and color picker. Live Text and OCR. Pin captures as references with opacity, click-through, text copying and translation controls. |
 | 📋 **Clipboard** | Searchable history of text, images, files and colors. Single click pastes. |
+| ☑ **To-Dos** | ⌥⇧N adds a local task. ⌥⇧D opens a pinnable list by the pointer. Use ↑/↓ to select, Return to edit and ⌘Return to complete. Manage projects and custom statuses in To-Dos, or search titles, notes, projects, types, statuses and priorities in Launcher. |
 | 🪟 **Windows** | Halves, thirds, quarters, center and maximize from the keyboard — aware of Stage Manager and multiple displays. |
-| 🌐 **Translate** | Press ⌘C twice in any app. Google, DeepL (your key) or Apple, with automatic language detection. |
-| ✓ **Spell Check** | Select text and press ⌥⇧K. Korean spelling and spacing via the Daum and Naver checkers (opt-in) or on-device Apple Intelligence; replace the selection in place. |
+| 🌐 **Translate** | Press ⌘C twice in any app. Google, DeepL (your key) or Apple, with automatic language detection. When Google fails, Orbit can use an already installed Apple language pair offline. |
 | ✍️ **Snippets** | Type an abbreviation, get the full text. |
 | 🔐 **Passwords** | An end-to-end encrypted vault (PBKDF2 + Secret Key, AES-GCM per item), Touch ID, Watchtower and browser import. |
 
@@ -77,7 +77,7 @@ Black and white, with a single orange accent. Native SwiftUI + AppKit, no Electr
 | 🔊 **Sound** | Per-app volume and EQ, plus a system-wide EQ. |
 | 🔳 **Notch** | Arrange music, calendar, and [AI usage](docs/notch-ai-usage.md) widgets on Home. The notch also shows timers, charging, AirPods, HUDs, and a file shelf. |
 | 🎵 **Now Playing** | Controls in the notch with album art and a banner when the song changes; pauses music while a video plays. |
-| ⌨️ **Input** | Automatic 한/영 switching, a scroll direction for the mouse and trackpad separately, and a keyboard-cleaning lock. |
+| ⌨️ **Input** | Separate scroll directions for the mouse and trackpad, and a keyboard-cleaning lock. |
 | ☕️ **Keep Awake** | Sessions by time, until a time or while an app runs — even with the lid closed. |
 | ✦ **Menu Bar** | Hides icons for real (no « chevron), brings one back on demand, plus a menu bar calendar. |
 | 🔲 **Hot Corners** | Any action on any corner. |
@@ -120,13 +120,42 @@ Versions up to 1.7.0 update through 1.7.1 before installing 1.7.2 or later. If a
 | Full Disk Access | Hiding menu bar icons for real, storage analysis |
 | Camera | Face Unlock (on-device only) |
 | Calendars | Events in the menu bar calendar and the notch |
+| Notifications | Optional, requested only when you enable an alert for a timed to-do. |
 | Bluetooth | AirPods and device notices in the notch |
 
-Everything stays on your Mac. Orbit has no account, no server and no analytics; the only network requests are the translation and spell-check engines you pick and the update check.
+Orbit has no account, no server and no analytics. To-Dos stores a local SwiftData database in `~/Library/Application Support/Orbit/Todo/`. Orbit does not import, change or sync Apple Reminders. Tasks from the earlier Reminders-based preview remain in Apple Reminders. Translation, optional AI usage checks and updates can contact their respective providers.
+
+### Task board
+
+Open **To-Dos → Board**. The board fills the right pane and defaults to the
+current Monday–Sunday week by due date. Use the arrows to change weeks or
+**All dates** to include undated tasks. Progress excludes cancelled tasks.
+New tasks default to today, or to Monday when viewing another week.
+
+The four main columns stay visible even when empty. Other statuses appear when
+they have matching cards. Use **Filter → Show all statuses** to include empty
+custom columns, or **Filter → Jump to column** to reach an off-screen status.
+Use **+** on a column to create a task there. Drag a card between columns or
+use **… → Move to status**. Click a card to edit it. Markdown checklist lines
+(`- [ ] Test` and `- [x] Build`) in Notes show a progress bar on the card.
+
+Project selection and search apply to both views. Smart lists apply only to List;
+the board includes completed and cancelled tasks. Cards follow the same automatic
+ordering as the list, not a manual ordering within a column.
+
+### Quick task entry
+
+New to-dos put the cursor in the title field and default to today without a time or alert. Type and press Return to save. Pick a different date or clear it with × to keep the task undated.
+
+Create a project named **Orbit** in To-Dos → … → Manage Projects. Press ⌥⇧N, enter `明天下午3点修复登录异常 #Orbit !0 /bug` and review the result before pressing Return. The task is due tomorrow at 15:00, with priority P0 and type Bug. Alerts are opt-in. Turn off Smart input to save the literal text.
+
+- Chinese date prefixes include `今天`, `下周一` and `30分钟后`. Use the date picker for other dates.
+- Separate suffixes with spaces: `#Project name` for an existing unarchived project, `!0` through `!3` (P0 highest, P2 default), and `/task`, `/bug`, `/feature`, `/opt`, `/docs`, `/research` or `/idea`. Unknown project names stay in the title.
+- All To-Dos shows open tasks. Use the status menu to see cancelled tasks. Select an archived project explicitly to see its tasks, or restore it in Manage Projects.
 
 ## Requirements
 
-- macOS 15 Sequoia or later (Liquid Glass, Apple Translation and Apple Intelligence spell check need macOS 26)
+- macOS 15 Sequoia or later (Liquid Glass and Apple Translation need macOS 26)
 - Apple silicon or Intel (tested on M-series MacBooks)
 
 ## Build from source

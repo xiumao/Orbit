@@ -250,17 +250,6 @@
       "usage"
     ],
     [
-      "한영",
-      "한/영",
-      "한영 전환",
-      "입력기",
-      "input",
-      "korean input",
-      "ime",
-      "자동 전환",
-      "언어 전환"
-    ],
-    [
       "런처",
       "launcher",
       "검색",
@@ -499,21 +488,6 @@
       "웹캠",
       "webcam",
       "카메라 미리보기"
-    ],
-    [
-      "맞춤법",
-      "맞춤법 검사",
-      "맞춤법 검사기",
-      "spelling",
-      "spell check",
-      "spellcheck",
-      "proofread",
-      "교정",
-      "오타",
-      "typo",
-      "문법",
-      "grammar",
-      "띄어쓰기"
     ]
   ],
   "apps": {
@@ -578,9 +552,6 @@
     "Mole": "storage",
     "OmniDiskSweeper": "storage",
     "Hot Corners": "corners",
-    "Tavi": "input",
-    "Gureum": "input",
-    "구름": "input",
     "Launchpad": "apps",
     "Raycast": "ring",
     "Alfred": "ring",
@@ -632,12 +603,6 @@
     "Alcove": "notch",
     "Mew Notch": "notch",
     "TheBoringNotch": "notch",
-    "Grammarly": "spell",
-    "LanguageTool": "spell",
-    "그래머리": "spell",
-    "랭귀지툴": "spell",
-    "네이버 맞춤법 검사기": "spell",
-    "다음 맞춤법 검사기": "spell",
     "Knock": "knock",
     "tapcut": "knock",
     "SlapMac": "knock",
@@ -652,6 +617,18 @@
     "Seeports": "ports"
   },
   "pages": {
+    "todos": [
+      "todo",
+      "tasks",
+      "projects",
+      "待办",
+      "任务",
+      "任务管理",
+      "看板",
+      "kanban",
+      "보드",
+      "할 일"
+    ],
     "home": [
       "홈",
       "처음",
@@ -700,25 +677,6 @@
       "notch hud",
       "노치 HUD",
       "노치 선반"
-    ],
-    "spell": [
-      "맞춤법",
-      "맞춤법 검사",
-      "맞춤법 검사기",
-      "spell check",
-      "grammar",
-      "proofread",
-      "교정",
-      "문법 검사",
-      "띄어쓰기",
-      "오타",
-      "typo",
-      "다음",
-      "네이버",
-      "daum",
-      "naver",
-      "한스펠",
-      "hanspell"
     ],
     "knock": [
       "노크",
@@ -783,7 +741,10 @@
   },
   "rows": {
     "notch": {
-      "Home": ["캘린더", "음악"]
+      "Home": [
+        "캘린더",
+        "음악"
+      ]
     }
   },
   "actions": {
@@ -855,14 +816,6 @@
       "노치 타이머",
       "뽀모도로 시작",
       "quick timer"
-    ],
-    "spellCheck": [
-      "맞춤법 검사",
-      "맞춤법 고치기",
-      "띄어쓰기 검사",
-      "오타 고치기",
-      "proofread",
-      "fix typos"
     ]
   },
   "noTrigger": [

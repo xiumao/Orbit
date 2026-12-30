@@ -257,9 +257,7 @@ final class CaptureService {
     }
 
     func copy(_ image: NSImage) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.writeObjects([image])
-        ClipboardStore.shared.markOwnWrite()
+        ClipboardStore.shared.copyImage(image)
     }
 
     /// Saves to the user's chosen folder (Desktop by default) and returns the destination.

@@ -97,14 +97,14 @@ final class NotchFolder {
 
     /// The picture and the file, so it pastes into chats as an image and into Finder as a file.
     func copy(_ entry: Entry) {
-        NSPasteboard.general.clearContents()
         if let type = try? entry.url.resourceValues(forKeys: [.contentTypeKey]).contentType, type.conforms(to: .image),
            let image = NSImage(contentsOf: entry.url) {
-            NSPasteboard.general.writeObjects([image, entry.url as NSURL])
+            ClipboardStore.shared.copyImage(image, fileURL: entry.url)
         } else {
+            NSPasteboard.general.clearContents()
             NSPasteboard.general.writeObjects([entry.url as NSURL])
+            ClipboardStore.shared.markOwnWrite()
         }
-        ClipboardStore.shared.markOwnWrite()
         Toast.show("Copied")
     }
 

@@ -7,6 +7,10 @@ final class SnippetsPageModel {
     var selection: UUID?
     var query = ""
     var folder: String?
+
+    func visibleSnippets(in store: SnippetStore) -> [Snippet] {
+        store.search(query, rankMatches: false).filter { folder == nil || $0.folder == folder }
+    }
 }
 
 struct SnippetsPage: View {
@@ -93,7 +97,7 @@ struct SnippetsPage: View {
         }
         .onAppear {
             trusted = AXIsProcessTrusted()
-            if page.selection == nil { page.selection = store.snippets.first?.id }
+            if page.selection == nil { page.selection = page.visibleSnippets(in: store).first?.id }
         }
         .onChange(of: store.snippets.count) { SnippetEngine.shared.start() }
     }
@@ -132,12 +136,70 @@ struct SnippetsPage: View {
     }
 }
 
+struct SnippetDragRow: NSViewRepresentable {
+    let id: UUID
+    @Binding var dropTarget: UUID?
+    let select: () -> Void
+    let move: (UUID) -> Void
+
+    func makeNSView(context: Context) -> RowView { RowView() }
+    func updateNSView(_ view: RowView, context: Context) { view.row = self }
+
+    final class RowView: NSView {
+        var row: SnippetDragRow?
+        private var origin: NSPoint?
+        private var dragging = false
+
+        override var mouseDownCanMoveWindow: Bool { false }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func resetCursorRects() {
+            addCursorRect(bounds, cursor: .openHand)
+        }
+
+        override func mouseDown(with event: NSEvent) {
+            origin = event.locationInWindow
+            dragging = false
+        }
+
+        private func target(at point: NSPoint) -> UUID? {
+            guard let content = window?.contentView,
+                  let hit = content.hitTest(content.superview?.convert(point, from: nil) ?? point) as? RowView
+            else { return nil }
+            return hit.row?.id
+        }
+
+        override func mouseDragged(with event: NSEvent) {
+            guard let origin, let row else { return }
+            let point = event.locationInWindow
+            guard dragging || hypot(point.x - origin.x, point.y - origin.y) >= 4 else { return }
+            dragging = true
+            autoscroll(with: event)
+            let destination = target(at: point)
+            row.dropTarget = destination == row.id ? nil : destination
+        }
+
+        override func mouseUp(with event: NSEvent) {
+            guard origin != nil, let row else { return }
+            origin = nil
+            row.dropTarget = nil
+            guard let destination = target(at: event.locationInWindow) else { return }
+            if dragging {
+                if destination != row.id { row.move(destination) }
+            } else if destination == row.id {
+                row.select()
+            }
+        }
+    }
+}
+
 private struct SnippetList: View {
-    let store: SnippetStore
+    @Bindable var store: SnippetStore
     @Bindable var page: SnippetsPageModel
+    @State private var dropTarget: UUID?
 
     var body: some View {
-        let shown = store.search(page.query).filter { page.folder == nil || $0.folder == page.folder }
+        let shown = page.visibleSnippets(in: store)
         VStack(spacing: 0) {
             HStack(spacing: Space.compact) {
                 Image(systemName: "magnifyingglass").font(.system(size: 12)).foregroundStyle(Palette.inkSecondary)
@@ -151,6 +213,9 @@ private struct SnippetList: View {
                     .hoverHint("New Snippet".loc)
             }
             .padding(.horizontal, Space.related).frame(height: 40)
+
+            ChipPicker(selection: $store.sortOrder, options: [(.usage, "Most used"), (.manual, "Manual order")])
+                .padding(.bottom, Space.compact)
 
             if !store.folders.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -168,9 +233,14 @@ private struct SnippetList: View {
 
             ScrollView {
                 LazyVStack(spacing: 2) {
-                    ForEach(shown) { s in
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { index, s in
                         let on = page.selection == s.id
                         HStack(spacing: Space.compact) {
+                            if store.sortOrder == .manual {
+                                Image(systemName: "line.3.horizontal")
+                                    .font(.system(size: 12)).opacity(0.7)
+                                    .frame(width: 18, height: 30)
+                            }
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(s.name.isEmpty ? "Untitled".loc : s.name).font(.orbitBodyEmphasized).lineLimit(1)
                                 Text(s.content.isEmpty ? " " : s.content.replacingOccurrences(of: "\n", with: " "))
@@ -188,12 +258,34 @@ private struct SnippetList: View {
                         .opacity(s.enabled ? 1 : 0.5)
                         .padding(.horizontal, 10).padding(.vertical, 7)
                         .background(RoundedRectangle(cornerRadius: Radius.row, style: .continuous).fill(on ? Palette.ink : .clear))
+                        .overlay(RoundedRectangle(cornerRadius: Radius.row).strokeBorder(dropTarget == s.id ? Palette.accent : .clear, lineWidth: 2))
                         .contentShape(Rectangle())
                         .onTapGesture { withAnimation(Motion.hover) { page.selection = s.id } }
+                        .overlay {
+                            if store.sortOrder == .manual {
+                                SnippetDragRow(id: s.id, dropTarget: $dropTarget) {
+                                    page.selection = s.id
+                                } move: { destination in
+                                    withAnimation(Motion.hover) {
+                                        if store.move(s.id, to: destination, within: page.visibleSnippets(in: store)) {
+                                            page.selection = s.id
+                                        }
+                                    }
+                                }
+                                .help("Drag to reorder".loc)
+                            }
+                        }
                         .contextMenu {
+                            if store.sortOrder == .manual {
+                                Button("Move Up") { store.move(s.id, to: shown[index - 1].id, within: shown) }
+                                    .disabled(index == 0)
+                                Button("Move Down") { store.move(s.id, to: shown[index + 1].id, within: shown) }
+                                    .disabled(index == shown.count - 1)
+                                Divider()
+                            }
                             Button(s.enabled ? "Turn Off" : "Turn On") { var c = s; c.enabled.toggle(); store.update(c) }
                             Button("Duplicate") {
-                                var c = s; c.id = UUID(); c.keyword = ""; c.name = s.name + " " + "copy".loc
+                                var c = s; c.id = UUID(); c.keyword = ""; c.used = 0; c.name = s.name + " " + "copy".loc
                                 page.selection = store.add(c).id
                             }
                             Divider()
@@ -270,8 +362,8 @@ private struct SnippetEditor: View {
                 field("Folder", text: $draft.folder, prompt: "Work").frame(width: 150)
                 Toggle("On", isOn: $draft.enabled).toggleStyle(.switch).controlSize(.small)
                 Spacer()
-                if draft.used > 0 {
-                    Text("Used %ld times".loc(draft.used)).font(.orbitCaption).foregroundStyle(Palette.inkSecondary)
+                if let used = store.snippet(id: id)?.used, used > 0 {
+                    Text("Used %ld times".loc(used)).font(.orbitCaption).foregroundStyle(Palette.inkSecondary)
                 }
                 Button {
                     SnippetsPageModel.shared.selection = nil

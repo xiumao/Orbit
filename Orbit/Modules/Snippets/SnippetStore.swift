@@ -9,6 +9,10 @@ final class SnippetStore {
 
     private(set) var snippets: [Snippet] = []
 
+    enum SortOrder: String { case usage, manual }
+    private static let sortKey = "snippets.sortOrder"
+    var sortOrder: SortOrder { didSet { Pref.defaults.set(sortOrder.rawValue, forKey: Self.sortKey) } }
+
     static let enabledKey = "snippets.enabled"
     static let triggerKey = "snippets.trigger"
     static let excludedKey = "snippets.excludedApps"
@@ -30,6 +34,7 @@ final class SnippetStore {
 
     private init() {
         let d = Pref.defaults
+        sortOrder = d.string(forKey: Self.sortKey).flatMap(SortOrder.init(rawValue:)) ?? .usage
         enabled = d.object(forKey: Self.enabledKey) as? Bool ?? true
         trigger = d.string(forKey: Self.triggerKey).flatMap(SnippetBuffer.Trigger.init) ?? .immediate
         inTerminals = d.object(forKey: Self.terminalsKey) as? Bool ?? true
@@ -73,8 +78,27 @@ final class SnippetStore {
 
     func update(_ s: Snippet) {
         guard let i = snippets.firstIndex(where: { $0.id == s.id }) else { return }
-        snippets[i] = s
+        var edited = s
+        edited.used = snippets[i].used
+        snippets[i] = edited
         save()
+    }
+
+    @discardableResult
+    func move(_ id: UUID, to target: UUID, within visible: [Snippet]) -> Bool {
+        guard sortOrder == .manual, id != target else { return false }
+        let visibleIDs = Set(visible.map(\.id))
+        let slots = snippets.indices.filter { visibleIDs.contains(snippets[$0].id) }
+        var ordered = slots.map { snippets[$0] }
+        guard let source = ordered.firstIndex(where: { $0.id == id }),
+              let destination = ordered.firstIndex(where: { $0.id == target }) else { return false }
+        let moved = ordered.remove(at: source)
+        ordered.insert(moved, at: destination)
+        var updated = snippets
+        for (slot, snippet) in zip(slots, ordered) { updated[slot] = snippet }
+        snippets = updated
+        save()
+        return true
     }
 
     func delete(_ id: UUID) {
@@ -98,16 +122,17 @@ final class SnippetStore {
         }
     }
 
-    func search(_ query: String) -> [Snippet] {
+    func search(_ query: String, rankMatches: Bool = true) -> [Snippet] {
         let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return snippets.sorted { $0.used > $1.used } }
-        return snippets.compactMap { s -> (Snippet, Int)? in
+        let ordered = sortOrder == .usage ? snippets.sorted { $0.used > $1.used } : snippets
+        guard !q.isEmpty else { return ordered }
+        var matches = ordered.compactMap { s -> (Snippet, Int)? in
             let score = [Fuzzy.score(q, s.name), Fuzzy.score(q, s.keyword), s.content.localizedCaseInsensitiveContains(q) ? 300 : nil]
                 .compactMap { $0 }.max()
             return score.map { (s, $0) }
         }
-        .sorted { $0.1 > $1.1 }
-        .map(\.0)
+        if rankMatches { matches.sort { $0.1 > $1.1 } }
+        return matches.map(\.0)
     }
 
     private var saveWork: DispatchWorkItem?

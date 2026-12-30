@@ -126,5 +126,18 @@
 			</array>
 		</dict>
 	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Orbit To-Do Card</string>
+			<key>UTTypeIdentifier</key>
+			<string>dev.3xhaust.orbit.todo-card</string>
+		</dict>
+	</array>
 </dict>
 </plist>

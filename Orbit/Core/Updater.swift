@@ -60,6 +60,11 @@ final class Updater {
 
     var currentVersion: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0" }
 
+    var displayVersion: String {
+        guard let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String, !build.isEmpty else { return currentVersion }
+        return "\(currentVersion) (\(build))"
+    }
+
     /// Running straight out of Xcode's build folder: checking works, replacing the app doesn't make sense.
     var isDevBuild: Bool { Bundle.main.bundlePath.contains("/Build/Products/") }
 

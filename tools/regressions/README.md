@@ -1,3 +1,61 @@
+# Snippet sorting regression
+
+After building Debug with testability enabled, set `products` to its Debug products directory:
+
+```sh
+(
+  set -eu
+  library="$products/Orbit.app/Contents/MacOS"
+  for kind in sort drag; do
+    scratch=$(mktemp -d)
+    binary="$scratch/Orbit-snippet-$kind-$(basename "$scratch")"
+    swiftc -parse-as-library -I "$products" -F "$products" -Xlinker -rpath -Xlinker "$library" \
+      "$library/Orbit.debug.dylib" "tools/regressions/snippet-$kind-tests.swift" -o "$binary"
+    CFFIXED_USER_HOME="$scratch" HOME="$scratch" "$binary"
+    if [ "$kind" = sort ]; then CFFIXED_USER_HOME="$scratch" HOME="$scratch" "$binary" --reload; fi
+  done
+)
+```
+
+The tests use synthetic snippets in fresh homes to check usage ranking,
+filtered moves, stable ties, edits, and persistence. The drag test sends mouse events
+directly to a test window with background dragging enabled, without moving the pointer.
+In Snippets, choose Manual order, drag the handle or the row body to another row,
+then try Move Up and Move Down in the context menu.
+Switch to Most used and back to verify the manual order is retained.
+
+# To-Dos regression
+
+Run from the repository root, without opening Orbit, touching personal tasks or requesting notifications:
+
+```sh
+scratch=$(mktemp -d)
+swiftc -parse-as-library Orbit/Modules/Todos/{Todo,TodoStore}.swift tools/regressions/todo-tests.swift -o "$scratch/todo-tests"
+"$scratch/todo-tests"
+python3 tools/regressions/settings-index-tests.py
+```
+
+The standalone suite uses a temporary SwiftData store and synthetic tasks. It checks
+Chinese dates, shorthand, project and status management, priorities, editing conflicts,
+archive/restore, filters, notification preferences, persistence and panel placement.
+
+For the board, the suite checks Monday–Sunday boundaries across New Year and DST,
+undated tasks, checklist counts, empty and custom columns, project/search filters,
+closed tasks, revision checks, moves and persistence. In Orbit, switch to Board,
+create a task via a custom column's + button, drag it onto an empty column, and
+check its new status in List. Verify that the card menu can move it to Completed,
+that an archived project cannot create cards, and that the view survives relaunch.
+
+For a manual smoke test, open a new task via ⌥⇧N, the floating list and the main page.
+In each case, type without clicking, press Return and check Today. Clear the date,
+type more text and verify the task stays undated even after reopening it.
+
+Create an Orbit project in To-Dos. Press ⌥⇧N, type
+`明天下午3点修复登录异常 #Orbit !0 /bug`, and verify the preview before saving.
+Check ⌥⇧D, pin, project filtering, Return to edit, ⌘Return to complete, and
+reopening from Completed. Search for the task in Launcher. An alert should only
+request permission if enabled; denying it should leave the draft editable.
+
 # File tools regression
 
 Build the Debug app, then run:
@@ -43,17 +101,19 @@ by default. For builds that provide a separately linked test library, set
 `ORBIT_TEST_LIBRARY=/absolute/path/to/libOrbitTests.dylib` before the command.
 A logged-in macOS desktop is required for the named pasteboard.
 
-The 86 assertions cover scalar/grapheme preview boundaries (including a single
+The assertions cover scalar/grapheme preview boundaries (including a single
 1 MiB grapheme), unchanged small previews and footnotes, bounded code/host/size
 metadata, old JSON decoding without new fields, polling and classification,
 duplicate identity and pin preservation, own-write suppression, exact-byte
 normal/plain copying, full-payload tail search, kind/pin filtering, view-model
-navigation, and asynchronous save/reload. Large fixtures are each 1 MiB.
+navigation, and asynchronous save/reload. Image tests cover mixed text and
+image payloads, JPEG, Orbit capture and library copies, Finder compatibility,
+and privacy exclusions. Large fixtures are each 1 MiB.
 Correctness checks have no performance thresholds; saving polls for the expected
 snapshot with a two-second deadline rather than waiting a fixed delay.
 
-Only a uniquely named `NSPasteboard` and a unique history directory under the
-supplied scratch directory are used. The general pasteboard and real clipboard
+The runner uses a uniquely named `NSPasteboard` and isolates image storage and
+history under the supplied scratch directory. The general pasteboard and real clipboard
 history are never accessed. History limit, ignored apps, and pause state are
 overridden in the volatile argument domain and restored afterward; persistent
 preferences are not changed. Scratch histories remain available for inspection.
@@ -237,12 +297,12 @@ green native checks, obtain independent review and separate merge execution
 approval, and never self-approve or push main/an existing PR head. Every new
 commit must include `Co-authored-by: 유성윤 <94370559+3x-haust@users.noreply.github.com>`.
 README requires signed, not notarized releases for Apple silicon and Intel;
-Release also requires the verified Tavi helper and real signing identity.
+Release also requires a real signing identity.
 Preserve source/tag/version/artifact identity, checksums, clean-install and both
 architecture startup evidence. Report actual PR URL, merge SHA and published
 version/assets to the original Discord channel only after remote confirmation.
 
-# Tavi regression
+# Translation and removed language tools
 
 Build the Debug app, then run:
 
@@ -253,10 +313,17 @@ bash tools/regressions/run-tavi-tests.sh \
   /tmp/orbit-tavi-build/Build/Products/Debug /tmp/orbit-tavi-tests
 ```
 
-The runner imports the app's Debug module and reads Tavi's state on this Mac
-without changing it. It checks that Orbit treats Tavi as added exactly when Text
-Input Sources reports it enabled, and doesn't ask for an enabled Tavi to be added
-again. Exit 2 means Tavi isn't registered on this Mac (not a pass).
+The runner checks the built app for the absence of the Tavi helper, verifies
+that Korean Input and spelling are gone, and checks translation is still available.
+It does not change any system input sources. To test Google responses without
+sending text to a service:
+
+~~~sh
+scratch=$(mktemp -d)
+swiftc -parse-as-library Orbit/Modules/Translate/TranslationEngine.swift \
+  tools/regressions/translation-tests.swift -o "$scratch/translation-tests"
+"$scratch/translation-tests"
+~~~
 
 # Fan helper regression
 
@@ -428,6 +495,31 @@ relaunch. That check must use a disposable macOS account because both app IDs
 share Orbit's storage and single-instance lock. See `docs/releasing.md` for the
 legacy release route that must stay available.
 
+# Window snapping regression
+
+On a logged-in Mac with Accessibility access for the test runner, build Orbit
+Debug with testability enabled and set `products` to its Debug products directory:
+
+```sh
+products=/tmp/orbit-windows-build/Build/Products/Debug
+library="$products/Orbit.app/Contents/MacOS"
+scratch=$(mktemp -d)
+swiftc -parse-as-library -I "$products" -F "$products" -Xlinker -rpath -Xlinker "$library" \
+  "$library/Orbit.debug.dylib" tools/regressions/window-snap-tests.swift -o "$scratch/window-tests"
+"$scratch/window-tests"
+```
+
+The helper creates its own nearly transparent test window. The driver targets it
+by PID and title, never by focus. It delays the first resize and discards two
+position changes to reproduce a maximized window landing on the left. It also
+simulates an app that cancels a pending expansion on a subsequent frame write.
+Another helper uses a plain AppKit window with enhanced accessibility enabled.
+It checks the maximized frame after 80 ms and again after the animation interval,
+including rapid layout changes, and verifies the helper's accessibility state.
+Checks cover right-edge cycling, single-press and repeated maximize, restore, manual moves
+and, when connected, moving to a second display and back. Layout actions write
+normal diagnostic entries to Orbit's window log.
+
 # Hot corners regression
 
 Build the Debug app, then run:
@@ -480,8 +572,10 @@ set to a fresh scratch folder (Korean name). With "Save to folder" on it checks
 the copy lands there and matches the stored capture; with it off, that nothing is
 written there until Save is pressed. It also checks that saving a file already in the save folder keeps
 it, and that trashing a capture takes its saved copy too, including a delete in the
-capture library, after which the capture must not come back on reload. The capture's own file
-is written to Orbit's Captures folder and moved to the Trash at the end.
+capture library, after which the capture must not come back on reload. The runner isolates
+the Captures folder under a temporary home and disables automatic clipboard writes.
+It checks that the screenshot preview switch preserves recordings, saved images,
+preview duration and corner, and suppresses previews returned from the editor.
 
 `/tmp/orbit-save-tests/capture-save-folder-tests --live <folder>` takes one real
 full-screen capture with `CaptureService.start(.screen)` into `<folder>`; the

@@ -6,6 +6,8 @@ extension KeyboardShortcuts.Name {
     static let launcher = Self("launcher", default: .init(.space, modifiers: [.option]))
     static let clipboard = Self("clipboard", default: .init(.v, modifiers: [.command, .shift]))
     static let snippets = Self("snippets", default: .init(.x, modifiers: [.option, .shift]))
+    static let addTodo = Self("addTodo", default: .init(.n, modifiers: [.option, .shift]))
+    static let showTodos = Self("showTodos", default: .init(.d, modifiers: [.option, .shift]))
 
     // Capture — mirrors macOS digits with ⌥⇧ so system ⇧⌘3/4/5 keep working.
     static let captureArea = Self("captureArea", default: .init(.four, modifiers: [.option, .shift]))
@@ -17,7 +19,6 @@ extension KeyboardShortcuts.Name {
     static let colorPicker = Self("colorPicker", default: .init(.c, modifiers: [.option, .shift]))
     static let shelf = Self("shelf", default: .init(.s, modifiers: [.option, .shift]))
     static let translate = Self("translate", default: .init(.t, modifiers: [.option, .shift]))
-    static let spellCheck = Self("spellCheck", default: .init(.k, modifiers: [.option, .shift]))
 
     // Window — Rectangle-compatible defaults.
     static let winLeft = Self("winLeft", default: .init(.leftArrow, modifiers: [.control, .option]))
@@ -36,4 +37,18 @@ extension KeyboardShortcuts.Name {
     static let winRestore = Self("winRestore", default: .init(.delete, modifiers: [.control, .option]))
     static let winNextDisplay = Self("winNextDisplay", default: .init(.rightArrow, modifiers: [.control, .option, .command]))
     static let winPreviousDisplay = Self("winPreviousDisplay", default: .init(.leftArrow, modifiers: [.control, .option, .command]))
+}
+
+extension KeyboardShortcuts.Name {
+    @MainActor static func migrateAddTodoShortcut() {
+        let key = "shortcuts.todo.migrated.v1"
+        guard !Pref.defaults.bool(forKey: key) else { return }
+        defer { Pref.defaults.set(true, forKey: key) }
+        guard let replacement = addTodo.defaultShortcut, let current = addTodo.shortcut,
+              current == .init(.space, modifiers: [.option, .shift]) || current == replacement else { return }
+        let taken = ShortcutRecorder.allNames.contains { $0 != addTodo && $0.shortcut == replacement }
+            || SystemHotKey.enabled().contains { $0.shortcut == replacement }
+        if taken { addTodo.shortcut = nil }
+        else if current != replacement { addTodo.shortcut = replacement }
+    }
 }

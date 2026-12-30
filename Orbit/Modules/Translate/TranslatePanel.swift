@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 import SwiftUI
 
 /// ⌘C twice → a translation card next to the pointer. Also opens from the Ring, launcher or shortcut
-/// with whatever text is on the clipboard. ⌘C three times (when turned on) checks spelling instead.
+/// with whatever text is on the clipboard.
 @MainActor @Observable
 final class TranslateController {
     static let shared = TranslateController()
@@ -21,14 +21,6 @@ final class TranslateController {
     @ObservationIgnored private var lastPaste: (count: Int, text: String?, at: Date) = (0, nil, .distantPast)
     @ObservationIgnored private var lastTrigger = Date.distantPast
     @ObservationIgnored private var lastCopy: Date?
-    /// Presses in the current run of ⌘C, and the clipboard repeats seen in it.
-    @ObservationIgnored private var presses = 0
-    @ObservationIgnored private var repeats = 1
-    /// A double press waiting to see whether a third follows (only with ⌘C three times on).
-    @ObservationIgnored private var pendingDouble: DispatchWorkItem?
-    /// Orbit itself is copying (spell check reading a selection): not the user pressing ⌘C.
-    @ObservationIgnored private var quietUntil = Date.distantPast
-    @ObservationIgnored private var anchor: NSRect?
     /// The selection the text was copied from, put back before 바꾸기.
     @ObservationIgnored private var selection: SelectionAnchor?
     @ObservationIgnored private var job: Task<Void, Never>?
@@ -56,7 +48,7 @@ final class TranslateController {
     ///   never reach us (secure input, remote desktops, menu-bar Copy).
     func start() {
         if Self.live != nil || pasteTimer != nil { stop() }
-        guard Pref.defaults.bool(forKey: Pref.translateDoubleCopy) || Self.tripleCopy else { return }
+        guard Pref.defaults.bool(forKey: Pref.translateDoubleCopy) else { return }
         installTap()
         lastPaste = (NSPasteboard.general.changeCount, nil, .distantPast)
         pasteTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in
@@ -64,17 +56,8 @@ final class TranslateController {
         }
     }
 
-    /// ⌘C three times opens spell check (and ⌘C twice then waits a moment to see if a third comes).
-    static var tripleCopy: Bool { Pref.defaults.bool(forKey: Pref.spellTripleCopy) && SpellController.enabled }
-
-    /// Ignores the clipboard and ⌘C for a moment while Orbit copies on its own.
-    func quiet(for seconds: TimeInterval) {
-        quietUntil = max(quietUntil, Date().addingTimeInterval(seconds))
-        lastCopy = nil
-        pendingDouble?.cancel()
-    }
-
     func stop() {
+        lastCopy = nil
         Self.live?.stop()
         Self.live = nil
         pasteTimer?.invalidate()
@@ -90,8 +73,7 @@ final class TranslateController {
             }
             let flags = event.flags.intersection([.maskCommand, .maskShift, .maskControl, .maskAlternate])
             if event.getIntegerValueField(.keyboardEventKeycode) == Int64(kVK_ANSI_C), flags == .maskCommand,
-               event.getIntegerValueField(.keyboardEventAutorepeat) == 0,
-               event.getIntegerValueField(.eventSourceUserData) != SelectionReader.marker {
+               event.getIntegerValueField(.keyboardEventAutorepeat) == 0 {
                 DispatchQueue.main.async { MainActor.assumeIsolated { TranslateController.shared.copyPressed() } }
             }
             return Unmanaged.passUnretained(event)
@@ -105,36 +87,21 @@ final class TranslateController {
     }
 
     private func copyPressed() {
-        guard Date() > quietUntil else { return }
-        let window = Pref.defaults.double(forKey: Pref.translateInterval)
-        defer { lastCopy = Date() }
-        guard let last = lastCopy, Date().timeIntervalSince(last) <= window else { presses = 1; return }
-        presses += 1
-        if presses >= 2 { pressed(presses) }
-        if presses >= 3 || !Self.tripleCopy { lastCopy = .distantPast; presses = 0 }
+        let now = Date()
+        guard let lastCopy, now.timeIntervalSince(lastCopy) <= Pref.defaults.double(forKey: Pref.translateInterval) else {
+            self.lastCopy = now
+            return
+        }
+        self.lastCopy = nil
+        pressedTwice()
     }
 
-    /// The second or third ⌘C of a run, from either detector.
-    private func pressed(_ count: Int) {
-        let triple = Self.tripleCopy
-        if count >= 3, triple {
-            pendingDouble?.cancel()
-            pendingDouble = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { self.fire(spelling: true) }
-            return
+    private func pressedTwice() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+            guard let self, Pref.defaults.bool(forKey: Pref.translateDoubleCopy), Date().timeIntervalSince(self.lastTrigger) > 0.8 else { return }
+            self.lastTrigger = Date()
+            self.translateClipboard()
         }
-        guard count == 2 else { return }
-        guard Pref.defaults.bool(forKey: Pref.translateDoubleCopy) else { return }
-        guard triple else {
-            // The app writes the pasteboard as it handles ⌘C; give it a beat.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { self.fire() }
-            return
-        }
-        // Wait out the window for a third press before translating.
-        guard pendingDouble == nil else { return }
-        let work = DispatchWorkItem { [weak self] in self?.pendingDouble = nil; self?.fire() }
-        pendingDouble = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + Pref.defaults.double(forKey: Pref.translateInterval) + 0.12, execute: work)
     }
 
     /// Same text landing on the clipboard twice within the double-press window. Writes closer than
@@ -142,8 +109,6 @@ final class TranslateController {
     private func pollPasteboard() {
         let pb = NSPasteboard.general
         guard pb.changeCount != lastPaste.count else { return }
-        // Orbit borrowing the clipboard: note where it is now, count nothing.
-        if Date() <= quietUntil { lastPaste = (pb.changeCount, nil, .distantPast); repeats = 1; return }
         // Caught between the copying app clearing the clipboard and writing to it; look again next tick.
         if pb.types?.isEmpty ?? true { return }
         let text = pb.string(forType: .string)
@@ -151,17 +116,9 @@ final class TranslateController {
         let gap = now.timeIntervalSince(lastPaste.at)
         let repeated = text != nil && text == lastPaste.text
         lastPaste = (pb.changeCount, text, now)
-        guard repeated, gap >= 0.06, gap <= Pref.defaults.double(forKey: Pref.translateInterval) + 0.1 else { repeats = 1; return }
-        repeats += 1
-        pressed(repeats)
-        if repeats >= 3 || !Self.tripleCopy { lastPaste.at = .distantPast; repeats = 1 }
-    }
-
-    /// Both detectors usually see the same double press; translate once.
-    private func fire(spelling: Bool = false) {
-        guard Date().timeIntervalSince(lastTrigger) > 0.8 else { return }
-        lastTrigger = Date()
-        if spelling { SpellController.shared.checkClipboard() } else { translateClipboard() }
+        guard repeated, gap >= 0.06, gap <= Pref.defaults.double(forKey: Pref.translateInterval) + 0.1 else { return }
+        lastPaste.at = .distantPast
+        pressedTwice()
     }
 
     func translateClipboard() {
@@ -174,10 +131,7 @@ final class TranslateController {
         show(text, selection: SelectionAnchor.capture(in: front, text: text))
     }
 
-    /// - Parameter frame: where the card goes instead of next to the pointer (the spell check card,
-    ///   when switching over from it).
-    func show(_ text: String, at frame: NSRect? = nil, selection: SelectionAnchor? = nil) {
-        anchor = frame
+    func show(_ text: String, selection: SelectionAnchor? = nil) {
         self.selection = selection
         source = String(text.prefix(5000))
         engine = TranslationEngine(rawValue: Pref.defaults.string(forKey: Pref.translateEngine) ?? "")
@@ -207,13 +161,14 @@ final class TranslateController {
                 // Name the language up front when the script gives it away (Google's auto-detect calls
                 // short Chinese text English or Korean).
                 let script = Translator.scriptLanguage(text).flatMap { TranslationLanguage.same($0, target) ? nil : $0 }
-                var result = try await Translator.translate(text, to: target, from: script, engine: engine, formality: formality, deeplKey: Self.deeplKey)
+                var result = try await Translator.translate(text, to: target, from: script, engine: engine, formality: formality, deeplKey: engine == .deepl ? Self.deeplKey : "")
                 if let script { result.detectedSource = script }
                 next = .done(result)
             } catch {
                 next = .failed(error.localizedDescription)
             }
             guard !Task.isCancelled else { return }
+            if case .done(let result) = next { self.engine = result.engine }
             // The card grows to its final height while the text fades in, so nothing jumps afterwards.
             resize(for: next)
             withAnimation(.easeOut(duration: 0.22)) { phase = next }
@@ -272,25 +227,8 @@ final class TranslateController {
 
     private static let width: CGFloat = 440
 
-    /// Over to spell check with the same text, in the same spot.
-    func switchToSpelling() {
-        let frame = panel.isVisible ? panel.frame : nil
-        let text: String = source
-        job?.cancel()
-        panel.orderOut(nil)
-        SpellController.shared.show(text, from: selection?.app ?? .current, at: frame, selection: selection)
-    }
-
     private func present() {
         let size = NSSize(width: Self.width, height: estimatedHeight(for: .working))
-        if let anchor, !panel.isVisible {
-            // Switching over: same top-left as the card it replaces, shown without a rise.
-            self.anchor = nil
-            panel.setFrame(fitted(NSRect(x: anchor.minX, y: anchor.maxY - size.height, width: size.width, height: size.height)), display: false)
-            panel.alphaValue = 1
-            panel.makeKeyAndOrderFront(nil)
-            return
-        }
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.active.visibleFrame
         var origin = NSPoint(x: mouse.x - 40, y: mouse.y - size.height - 18)
@@ -397,7 +335,8 @@ private struct TranslateCard: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            PanelModeSwitch(spelling: false, translate: {}, spell: { model.switchToSpelling() })
+            Label("Translate", systemImage: "character.bubble.fill")
+                .font(.orbitCaption.bold()).foregroundStyle(Palette.accent)
             HStack(spacing: 4) {
                 Text(sourceName).foregroundStyle(Palette.inkSecondary)
                     .padding(.leading, 9)
@@ -522,7 +461,7 @@ private struct TranslateCard: View {
     }
 }
 
-/// Placeholder bar while a translation (or a spell check) is on its way.
+/// Placeholder bar while a translation is on its way.
 struct Shimmer: View {
     var body: some View {
         // Driven by a timeline, not a repeatForever animation — that one leaks into every other

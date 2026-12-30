@@ -14,6 +14,7 @@ final class WindowManager {
     }
 
     private var originals: [CFHashCode: CGRect] = [:]
+    private var pendingSnaps: [CFHashCode: Task<Void, Never>] = [:]
     private var lastAction: (layout: Layout, window: CFHashCode, step: Int, at: Date)?
 
     // MARK: Targets
@@ -51,8 +52,10 @@ final class WindowManager {
             return
         }
         let key = CFHash(window)
+        pendingSnaps.removeValue(forKey: key)?.cancel()
         if layout == .restore {
-            if let original = originals.removeValue(forKey: key) { set(window, to: original) }
+            lastAction = nil
+            if let original = originals.removeValue(forKey: key) { set(window, from: frame, to: original) }
             return
         }
         if originals[key] == nil { originals[key] = frame }
@@ -77,21 +80,26 @@ final class WindowManager {
             let target = CGRect(x: next.minX + max(0, min(1, rx)) * (next.width - w),
                                 y: next.minY + max(0, min(1, ry)) * (next.height - h), width: w, height: h)
             WindowLog.write("\(layout): \(frame) on display \(index) → \(target)")
-            set(window, to: target, crossingDisplays: true)
+            lastAction = nil
+            set(window, from: frame, to: target, crossingDisplays: true)
             return
         }
 
         // Pressing the same half again cycles 1/2 → 2/3 → 1/3: right after the last press, or
         // whenever the window still sits exactly where a step of this layout put it.
         var step = 0
-        if let last = lastAction, last.layout == layout, last.window == key, Date().timeIntervalSince(last.at) < 1.5 {
-            step = (last.step + 1) % 3
-        } else if let at = (0..<3).first(where: { Self.close(rect(for: layout, in: current, step: $0, window: frame), frame) }) {
-            step = (at + 1) % 3
+        if [.left, .right, .top, .bottom].contains(layout) {
+            if let last = lastAction, last.layout == layout, last.window == key, Date().timeIntervalSince(last.at) < 1.5 {
+                step = (last.step + 1) % 3
+            } else if let at = (0..<3).first(where: { Self.close(rect(for: layout, in: current, step: $0, window: frame), frame) }) {
+                step = (at + 1) % 3
+            }
+            lastAction = (layout, key, step, Date())
+        } else {
+            lastAction = nil
         }
-        lastAction = (layout, key, step, Date())
         WindowLog.write("\(layout) step \(step): \(frame) in \(current)")
-        set(window, to: rect(for: layout, in: current, step: step, window: frame))
+        set(window, from: frame, to: rect(for: layout, in: current, step: step, window: frame))
     }
 
     private func rect(for layout: Layout, in s: CGRect, step: Int, window: CGRect) -> CGRect {
@@ -156,8 +164,16 @@ final class WindowManager {
         return best
     }
 
-    private static func close(_ a: CGRect, _ b: CGRect) -> Bool {
-        abs(a.minX - b.minX) <= 8 && abs(a.minY - b.minY) <= 8 && abs(a.width - b.width) <= 8 && abs(a.height - b.height) <= 8
+    private static func close(_ first: CGRect, _ second: CGRect) -> Bool {
+        samePosition(first, second) && sameSize(first, second)
+    }
+
+    private static func samePosition(_ first: CGRect, _ second: CGRect) -> Bool {
+        abs(first.minX - second.minX) <= 8 && abs(first.minY - second.minY) <= 8
+    }
+
+    private static func sameSize(_ first: CGRect, _ second: CGRect) -> Bool {
+        abs(first.width - second.width) <= 8 && abs(first.height - second.height) <= 8
     }
 
     /// Where the Dock is pinned: "bottom", "left" or "right".
@@ -238,19 +254,61 @@ final class WindowManager {
         return CGRect(origin: p, size: s)
     }
 
-    /// Size → position → size: apps with minimum sizes or screen-edge clamping settle correctly.
-    /// Moving to another display goes position first, so the size isn't clamped to the old screen,
-    /// then position again in case the new size pushed it off.
-    private func set(_ window: AXUIElement, to rect: CGRect, crossingDisplays: Bool = false) {
-        var p = rect.origin, s = rect.size
-        func size() { if let v = AXValueCreate(.cgSize, &s) { AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, v) } }
-        func position() { if let v = AXValueCreate(.cgPoint, &p) { AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, v) } }
-        if crossingDisplays {
-            position(); size(); position()
-        } else {
-            size(); position(); size()
+    private func withImmediateLayout(of window: AXUIElement, _ change: () -> Void) {
+        var pid: pid_t = 0
+        guard !NSWorkspace.shared.isVoiceOverEnabled,
+              AXUIElementGetPid(window, &pid) == .success, pid > 0 else { return change() }
+        let owner = AXUIElementCreateApplication(pid)
+        let enhanced = "AXEnhancedUserInterface"
+        guard attribute(owner, enhanced) as Bool? == true else { return change() }
+        AXUIElementSetAttributeValue(owner, enhanced as CFString, kCFBooleanFalse)
+        defer { AXUIElementSetAttributeValue(owner, enhanced as CFString, kCFBooleanTrue) }
+        change()
+    }
+
+    private func set(_ window: AXUIElement, from initial: CGRect, to rect: CGRect, crossingDisplays: Bool = false) {
+        func position() {
+            var origin = rect.origin
+            if let value = AXValueCreate(.cgPoint, &origin) {
+                AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, value)
+            }
         }
-        if let now = frame(of: window), !Self.close(now, rect) { WindowLog.write("  settled at \(now) instead of \(rect)") }
+        func place(from current: CGRect) {
+            let needsMove = abs(current.minX - rect.minX) > 1 || abs(current.minY - rect.minY) > 1
+            let growing = rect.width > current.width + 1 || rect.height > current.height + 1
+            let needsResize = abs(current.width - rect.width) > 1 || abs(current.height - rect.height) > 1
+            guard needsMove || needsResize else { return }
+            withImmediateLayout(of: window) {
+                if needsMove && (growing || crossingDisplays) { position() }
+                if needsResize {
+                    var size = rect.size
+                    if let value = AXValueCreate(.cgSize, &size) {
+                        AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, value)
+                    }
+                }
+                if needsMove && !growing && !crossingDisplays { position() }
+            }
+        }
+
+        place(from: initial)
+        let observed = frame(of: window) ?? initial
+        guard !Self.close(observed, rect) else { return }
+
+        let key = CFHash(window)
+        pendingSnaps[key] = Task {
+            defer { if !Task.isCancelled { pendingSnaps[key] = nil } }
+            let expected = [initial, observed, rect]
+            for delay in [60, 140] {
+                try? await Task.sleep(for: .milliseconds(delay))
+                guard !Task.isCancelled, let current = frame(of: window), !Self.close(current, rect) else { return }
+                guard expected.contains(where: { Self.samePosition(current, $0) }),
+                      expected.contains(where: { Self.sameSize(current, $0) }) else { return }
+                place(from: current)
+            }
+            try? await Task.sleep(for: .milliseconds(80))
+            guard !Task.isCancelled, let final = frame(of: window), !Self.close(final, rect) else { return }
+            WindowLog.write("  settled at \(final) instead of \(rect) after retries")
+        }
     }
 
     private func attribute<T>(_ element: AXUIElement, _ name: String) -> T? {

@@ -7,12 +7,13 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
     case captureArea, captureWindow, captureScreen, captureText, captureRepeat, captureScrolling
     case recordArea, recordWindow, recordScreen, stopRecording, recentCaptures
     case clipboard, launcher, apps, snippets, passwords
+    case addTodo, showTodos
     case displays
     case winLeft, winRight, winTop, winBottom, winMaximize, winCenter, winRestore, winNextDisplay, winPreviousDisplay
     case winTopLeft, winTopRight, winBottomLeft, winBottomRight, winFirstThird, winCenterThird, winLastThird
     case pinLastCapture, keepAwake, settings
     case mediaPlayPause, mediaNext, mediaPrevious, mediaLike
-    case colorPicker, captureTimed, shelf, translate, spellCheck, hideMenuBarIcons
+    case colorPicker, captureTimed, shelf, translate, hideMenuBarIcons
     case lockScreen, sleepDisplay, darkMode, desktopIcons, hiddenFiles, emptyTrash, ejectAll, fanBoost, cleanKeyboard
     case batteryTopUp, chargeLimit
     case checkUpdates
@@ -40,6 +41,8 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .stopRecording: "Stop Recording"
         case .recentCaptures: "Recent Captures"
         case .clipboard: "Clipboard History"
+        case .addTodo: "Add To-Do"
+        case .showTodos: "Show To-Dos"
         case .launcher: "Open Launcher"
         case .apps: "Apps"
         case .displays: "Display Brightness"
@@ -66,7 +69,6 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .captureTimed: "Capture Area with Timer"
         case .shelf: "Shelf"
         case .translate: "Translate Clipboard"
-        case .spellCheck: "Check Spelling"
         case .snippets: "Search Snippets"
         case .passwords: "Passwords Quick Access"
         case .hideMenuBarIcons: "Show/Hide Menu Bar Icons"
@@ -108,6 +110,8 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .stopRecording: "Stop"
         case .recentCaptures: "Captures"
         case .clipboard: "Clipboard"
+        case .addTodo: "New To-Do"
+        case .showTodos: "To-Dos"
         case .launcher: "Launcher"
         case .keepAwake: "Awake"
         case .pinLastCapture: "Pin"
@@ -126,7 +130,6 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .chargeLimit: "Charge Limit"
         case .hideMenuBarIcons: "Menu Bar Icons"
         case .translate: "Translate"
-        case .spellCheck: "Spelling"
         case .snippets: "Snippets"
         case .passwords: "Passwords"
         case .displays: "Brightness"
@@ -153,6 +156,8 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .stopRecording: "stop.circle"
         case .recentCaptures: "photo.stack"
         case .clipboard: "doc.on.clipboard"
+        case .addTodo: "plus.circle"
+        case .showTodos: "checklist"
         case .launcher: "command"
         case .apps: "square.grid.3x3"
         case .displays: "sun.max"
@@ -179,7 +184,6 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .captureTimed: "timer"
         case .shelf: "tray.full"
         case .translate: "character.bubble"
-        case .spellCheck: "textformat.abc.dottedunderline"
         case .snippets: "text.badge.plus"
         case .passwords: "key.horizontal"
         case .hideMenuBarIcons: "menubar.rectangle"
@@ -211,7 +215,8 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .captureArea, .captureWindow, .captureScreen, .captureText, .captureRepeat, .captureScrolling, .pinLastCapture, .captureTimed, .colorPicker,
              .recordArea, .recordWindow, .recordScreen, .stopRecording, .recentCaptures: "Capture"
         case .clipboard, .snippets: "Clipboard"
-        case .launcher, .apps, .passwords, .displays, .settings, .keepAwake, .shelf, .translate, .spellCheck, .hideMenuBarIcons, .checkUpdates, .notchToggle, .notchShelf, .notchTimer, .fileTools: "Orbit"
+        case .addTodo, .showTodos: "Orbit"
+        case .launcher, .apps, .passwords, .displays, .settings, .keepAwake, .shelf, .translate, .hideMenuBarIcons, .checkUpdates, .notchToggle, .notchShelf, .notchTimer, .fileTools: "Orbit"
         case .lockScreen, .sleepDisplay, .darkMode, .desktopIcons, .hiddenFiles, .emptyTrash, .ejectAll, .fanBoost, .cleanKeyboard, .batteryTopUp, .chargeLimit: "System"
         case .mediaPlayPause, .mediaNext, .mediaPrevious, .mediaLike: "Media"
         default: "Window"
@@ -229,6 +234,7 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
 
     var keywords: String {
         let specific = switch self {
+        case .addTodo, .showTodos: "todo task project checklist 待办 任务 项目 할 일 프로젝트"
         case .colorPicker: "color picker eyedropper hex rgb 컬러 색상 스포이드"
         case .apps: "apps applications launchpad grid all programs 앱 응용 프로그램 런치패드 모든 앱"
         case .displays: "display monitor brightness contrast volume ddc external screen dim monitorcontrol lunar betterdisplay 모니터 디스플레이 밝기 대비 음량 화면 어둡게 외장 모니터"
@@ -239,7 +245,6 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .keepAwake: "awake caffeine amphetamine sleep lid 잠자기 방지 카페인"
         case .shelf: "shelf drop files stash dropover yoink 선반 파일"
         case .translate: "translate deepl papago google 번역 번역기"
-        case .spellCheck: "spell spelling check grammar proofread typo spacing languagetool grammarly 맞춤법 검사 띄어쓰기 문법 교정 오타 맞춤법 검사기"
         case .passwords: "password passwords login autofill fill 1password bitwarden keychain vault otp totp 2fa 비밀번호 암호 패스워드 로그인 자동 입력 금고 인증 코드"
         case .snippets: "snippet snippets text expander expansion abbreviation keyword template 스니펫 상용구 자동 완성 텍스트 확장"
         case .hideMenuBarIcons: "menu bar hide icons bartender barbee 메뉴 막대 아이콘 숨기기"
@@ -276,6 +281,8 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .captureRepeat: .captureRepeat
         case .captureScrolling: .captureScrolling
         case .clipboard: .clipboard
+        case .addTodo: .addTodo
+        case .showTodos: .showTodos
         case .snippets: .snippets
         case .passwords: .passwords
         case .launcher: .launcher
@@ -299,7 +306,6 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .colorPicker: .colorPicker
         case .shelf: .shelf
         case .translate: .translate
-        case .spellCheck: .spellCheck
         case .settings: nil
         default: KeyboardShortcuts.Name(rawValue)
         }
@@ -353,6 +359,8 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
             else { Toast.show("Not recording", symbol: "record.circle") }
         case .recentCaptures: CaptureLibrary.shared.toggle()
         case .clipboard: ClipboardPanel.shared.toggle()
+        case .addTodo: TodoPanel.shared.toggle(.add)
+        case .showTodos: TodoPanel.shared.toggle(.list)
         case .launcher: LauncherPanel.shared.toggle()
         case .apps: AppsPanel.shared.toggle()
         case .passwords: PasswordsPanel.shared.toggle()
@@ -366,7 +374,6 @@ enum OrbitAction: String, CaseIterable, Codable, Identifiable {
         case .captureTimed: SystemActions.timedCapture()
         case .shelf: Shelf.shared.toggle()
         case .translate: TranslateController.shared.translateClipboard()
-        case .spellCheck: SpellController.shared.checkSelection()
         case .snippets: SnippetPanel.shared.toggle()
         case .hideMenuBarIcons: MenuBarHider.shared.toggleFromAction()
         case .lockScreen: SystemActions.lockScreen()

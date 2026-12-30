@@ -268,7 +268,7 @@ final class EditorModel {
 
     var annotations: [Annotation] = []
     var draft: Annotation?
-    var tool: Annotation.Tool = .arrow {
+    var tool: Annotation.Tool = .rect {
         didSet {
             selectedID = nil; commitText(); selectingText = false
             lastTool[Annotation.Group.of(tool)] = tool

@@ -68,7 +68,7 @@ struct TranslationResult: Equatable {
 }
 
 enum TranslationError: LocalizedError {
-    case needsKey, badKey, quota, network(String), unsupported
+    case needsKey, badKey, quota, network(String), unsupported, googleStatus(Int), invalidResponse
 
     var errorDescription: String? {
         switch self {
@@ -76,6 +76,9 @@ enum TranslationError: LocalizedError {
         case .badKey: "DeepL didn’t accept the API key.".loc
         case .quota: "DeepL’s monthly free limit is used up.".loc
         case .network(let s): s
+        case .googleStatus(429): "Google is rate limiting translations. Try again later.".loc
+        case .googleStatus(let code): "Google translation failed (HTTP %ld). Try another engine.".loc(code)
+        case .invalidResponse: "Google returned no readable translation. Try another engine.".loc
         case .unsupported: "Apple Translation can’t translate this language pair yet.".loc
         }
     }
@@ -111,7 +114,7 @@ enum Translator {
     static func translate(_ text: String, to target: String, from source: String?, engine: TranslationEngine,
                           formality: Formality, deeplKey: String) async throws -> TranslationResult {
         switch engine {
-        case .google: try await google(text, to: target, from: source)
+        case .google: try await google(text, to: target, from: source, session: .shared)
         case .deepl: try await deepl(text, to: target, from: source, formality: formality, key: deeplKey)
         case .apple: try await apple(text, to: target, from: source)
         }
@@ -119,27 +122,69 @@ enum Translator {
 
     // MARK: Google (the public web endpoint Chrome's translate bar uses)
 
-    private static func google(_ text: String, to target: String, from source: String?) async throws -> TranslationResult {
-        var c = URLComponents(string: "https://translate.googleapis.com/translate_a/single")!
-        c.queryItems = [
+    private static func google(_ text: String, to target: String, from source: String?, session: URLSession) async throws -> TranslationResult {
+        do {
+            return try await googleRequest(text, to: target, from: source, session: session)
+        } catch {
+            try Task.checkCancellation()
+            if let local = try? await apple(text, to: target, from: source) { return local }
+            try Task.checkCancellation()
+            if let network = error as? URLError { throw TranslationError.network(network.localizedDescription) }
+            throw error
+        }
+    }
+
+    static func googleRequest(_ text: String, to target: String, from source: String?, session: URLSession) async throws -> TranslationResult {
+        var endpoint = URLComponents(string: "https://translate.googleapis.com/translate_a/single")!
+        endpoint.queryItems = [
             .init(name: "client", value: "gtx"), .init(name: "sl", value: source ?? "auto"),
-            .init(name: "tl", value: target), .init(name: "dt", value: "t"), .init(name: "dj", value: "1"),
+            .init(name: "tl", value: target), .init(name: "dt", value: "t"),
         ]
-        var request = URLRequest(url: c.url!)
-        request.httpMethod = "POST"
-        request.setValue("application/x-www-form-urlencoded;charset=utf-8", forHTTPHeaderField: "Content-Type")
         var body = URLComponents()
         body.queryItems = [.init(name: "q", value: text)]
+        var request = URLRequest(url: endpoint.url!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        request.httpMethod = "POST"
+        request.setValue("application/x-www-form-urlencoded;charset=utf-8", forHTTPHeaderField: "Content-Type")
         request.httpBody = body.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B").data(using: .utf8)
-        request.timeoutInterval = 12
 
-        let (data, response) = try await fetch(request)
-        guard (response as? HTTPURLResponse)?.statusCode == 200,
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let sentences = json["sentences"] as? [[String: Any]]
-        else { throw TranslationError.network("Google didn’t answer. Try again in a moment.".loc) }
-        let joined = sentences.compactMap { $0["trans"] as? String }.joined()
-        return TranslationResult(text: joined, detectedSource: json["src"] as? String, engine: .google)
+        func send(_ request: URLRequest) async throws -> TranslationResult {
+            try Task.checkCancellation()
+            let (data, response) = try await session.data(for: request)
+            guard let http = response as? HTTPURLResponse else { throw TranslationError.invalidResponse }
+            guard http.statusCode == 200 else { throw TranslationError.googleStatus(http.statusCode) }
+            return try parseGoogle(data)
+        }
+
+        var primary = request
+        endpoint.queryItems?.append(.init(name: "dj", value: "1"))
+        primary.url = endpoint.url
+        do {
+            return try await send(primary)
+        } catch {
+            switch error {
+            case TranslationError.invalidResponse, TranslationError.googleStatus(408), TranslationError.googleStatus(500...599),
+                 URLError.networkConnectionLost, URLError.timedOut, URLError.cannotConnectToHost:
+                try await Task.sleep(for: .milliseconds(300))
+                return try await send(request)
+            default: throw error
+            }
+        }
+    }
+
+    static func parseGoogle(_ data: Data) throws -> TranslationResult {
+        let json = try? JSONSerialization.jsonObject(with: data)
+        let parts: [String]
+        let source: String?
+        if let object = json as? [String: Any], let sentences = object["sentences"] as? [[String: Any]] {
+            parts = sentences.compactMap { $0["trans"] as? String }
+            source = object["src"] as? String
+        } else if let array = json as? [Any], let sentences = array.first as? [[Any]] {
+            parts = sentences.compactMap { $0.first as? String }
+            source = array.count > 2 ? array[2] as? String : nil
+        } else { throw TranslationError.invalidResponse }
+        let translated = parts.joined()
+        guard !translated.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw TranslationError.invalidResponse }
+        return TranslationResult(text: translated, detectedSource: source, engine: .google)
     }
 
     // MARK: DeepL
@@ -191,13 +236,17 @@ enum Translator {
     private static func apple(_ text: String, to target: String, from source: String?) async throws -> TranslationResult {
         #if canImport(Translation)
         guard #available(macOS 26, *) else { throw TranslationError.unsupported }
-        let src = Locale.Language(identifier: source ?? guessLanguage(text) ?? "en")
-        let dst = Locale.Language(identifier: target)
+        func language(_ code: String) -> Locale.Language {
+            let identifiers = ["zh-CN": "zh-Hans", "zh-TW": "zh-Hant"]
+            return Locale.Language(identifier: identifiers[code] ?? code)
+        }
+        let src = language(source ?? guessLanguage(text) ?? "en")
+        let dst = language(target)
         let availability = LanguageAvailability()
         guard await availability.status(from: src, to: dst) == .installed else { throw TranslationError.unsupported }
         let session = TranslationSession(installedSource: src, target: dst)
         let response = try await session.translate(text)
-        return TranslationResult(text: response.targetText, detectedSource: source, engine: .apple)
+        return TranslationResult(text: response.targetText, detectedSource: source ?? guessLanguage(text), engine: .apple)
         #else
         throw TranslationError.unsupported
         #endif

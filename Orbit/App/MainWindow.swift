@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 enum Page: String, CaseIterable, Identifiable {
-    case home, ring, capture, clipboard, windows, translate, spell, snippets, passwords, input, menubar, corners, knock, gestures, runner, applock, sound, nowPlaying, notch, storage, awake, battery, displays, archives, files, apps, system, ports, overlaps, shortcuts, setup, general
+    case home, ring, capture, clipboard, todos, windows, translate, snippets, passwords, menubar, corners, knock, gestures, runner, applock, sound, nowPlaying, notch, storage, awake, battery, displays, archives, files, apps, system, ports, kubernetes, terminal, overlaps, shortcuts, setup, general
     var id: String { rawValue }
 
     var title: String { englishTitle.loc }
@@ -13,9 +13,9 @@ enum Page: String, CaseIterable, Identifiable {
         case .ring: "Orbit Ring"
         case .capture: "Capture"
         case .clipboard: "Clipboard"
+        case .todos: "To-Dos"
         case .windows: "Windows"
         case .translate: "Translate"
-        case .spell: "Spelling"
         case .snippets: "Snippets"
         case .passwords: "Passwords"
         case .nowPlaying: "Now Playing"
@@ -25,7 +25,6 @@ enum Page: String, CaseIterable, Identifiable {
         case .archives: "Archives"
         case .files: "File Tools"
         case .apps: "Apps"
-        case .input: "Korean Input"
         case .menubar: "Menu Bar"
         case .corners: "Hot Corners"
         case .knock: "Knock"
@@ -37,6 +36,8 @@ enum Page: String, CaseIterable, Identifiable {
         case .awake: "Awake"
         case .system: "System"
         case .ports: "Ports"
+        case .kubernetes: "Kubernetes"
+        case .terminal: "Terminal"
         case .overlaps: "Overlapping Apps"
         case .shortcuts: "Shortcuts"
         case .setup: "Permissions"
@@ -50,9 +51,9 @@ enum Page: String, CaseIterable, Identifiable {
         case .ring: "circle.dashed"
         case .capture: "viewfinder"
         case .clipboard: "doc.on.clipboard"
+        case .todos: "checklist"
         case .windows: "rectangle.split.2x1"
         case .translate: "character.bubble"
-        case .spell: "textformat.abc.dottedunderline"
         case .snippets: "text.badge.plus"
         case .passwords: "key.horizontal"
         case .nowPlaying: "music.note"
@@ -62,7 +63,6 @@ enum Page: String, CaseIterable, Identifiable {
         case .archives: "archivebox"
         case .files: "arrow.triangle.2.circlepath"
         case .apps: "square.grid.3x3"
-        case .input: "keyboard.badge.ellipsis"
         case .menubar: "menubar.rectangle"
         case .corners: "cursorarrow.motionlines"
         case .knock: "hand.tap"
@@ -74,6 +74,8 @@ enum Page: String, CaseIterable, Identifiable {
         case .awake: "cup.and.saucer"
         case .system: "cpu"
         case .ports: "network"
+        case .kubernetes: "shippingbox"
+        case .terminal: "terminal"
         case .overlaps: "square.on.square.dashed"
         case .shortcuts: "keyboard"
         case .setup: "lock.shield"
@@ -84,9 +86,9 @@ enum Page: String, CaseIterable, Identifiable {
     /// Sidebar groups; the first has no heading.
     static let sections: [(title: String?, pages: [Page])] = [
         (nil, [.home, .ring]),
-        ("Essentials", [.capture, .clipboard, .windows, .translate, .spell, .snippets, .passwords]),
-        ("Utilities", [.sound, .nowPlaying, .notch, .input, .awake, .menubar, .corners, .knock, .gestures, .runner, .applock]),
-        ("Mac", [.apps, .system, .ports, .displays, .battery, .storage, .archives, .files]),
+        ("Essentials", [.capture, .clipboard, .todos, .windows, .translate, .snippets, .passwords]),
+        ("Utilities", [.sound, .nowPlaying, .notch, .awake, .menubar, .corners, .knock, .gestures, .runner, .applock]),
+        ("Mac", [.apps, .system, .ports, .kubernetes, .terminal, .displays, .battery, .storage, .archives, .files]),
         ("Settings", [.overlaps, .shortcuts, .setup, .general]),
     ]
 }
@@ -151,6 +153,10 @@ final class MainWindow: NSObject, NSWindowDelegate {
 
     var isOpen: Bool { window?.isVisible == true }
 
+    func setBoardInteraction(_ active: Bool) {
+        window?.isMovableByWindowBackground = !active
+    }
+
     func close() { window?.performClose(nil) }
 
     func windowWillClose(_ notification: Notification) {
@@ -178,6 +184,7 @@ final class MainWindow: NSObject, NSWindowDelegate {
 
 struct MainView: View {
     @Bindable var router: AppRouter
+    @AppStorage("todos.board") private var todoBoard = true
 
     var body: some View {
         HStack(spacing: 0) {
@@ -189,27 +196,34 @@ struct MainView: View {
             ScrollViewReader { proxy in
                 ZStack {
                     Palette.page
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Color.clear.frame(height: 0).id(Self.top)
-                            page
-                            PageShortcuts(page: router.page)
-                        }
+                    if router.page == .todos || router.page == .kubernetes || router.page == .terminal {
+                        page
+                    } else {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Color.clear.frame(height: 0).id(Self.top)
+                                page
+                                PageShortcuts(page: router.page)
+                            }
                             .padding(.horizontal, 40)
                             .padding(.top, 52)
                             .padding(.bottom, 40)
                             .frame(maxWidth: 820, alignment: .leading)
                             .frame(maxWidth: .infinity)
+                        }
+                        .scrollIndicators(.automatic)
+                        .id(router.page)
+                        .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 10)), removal: .opacity))
                     }
-                    .scrollIndicators(.automatic)
-                    .id(router.page)
-                    .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 10)), removal: .opacity))
                 }
                 .onChange(of: router.revealToken) { reveal(proxy) }
             }
             .clipped()
         }
         .frame(minWidth: 880, minHeight: 680)
+        .onChange(of: (router.page == .todos && todoBoard) || router.page == .kubernetes || router.page == .terminal, initial: true) { _, active in
+            MainWindow.shared.setBoardInteraction(active)
+        }
         .onAppear {
             Permissions.shared.watch(true)
             router.search.install(router: router)
@@ -252,13 +266,14 @@ struct MainView: View {
         case .ring: RingPage()
         case .capture: CapturePage()
         case .clipboard: ClipboardPage()
+        case .todos: TodoPage(board: $todoBoard)
         case .windows: WindowsPage()
         case .awake: AwakePage()
         case .system: SystemPage()
         case .ports: PortsPage()
+        case .kubernetes: KubernetesPage()
+        case .terminal: TerminalPage()
         case .translate: TranslatePage()
-        case .spell: SpellPage()
-        case .input: InputPage()
         case .menubar: MenuBarPage()
         case .corners: HotCornersPage()
         case .knock: KnockPage()
@@ -351,6 +366,14 @@ private struct Sidebar: View {
                 Spacer()
                 if page == .awake, KeepAwake.shared.isOn {
                     Circle().fill(Palette.accent).frame(width: 7, height: 7)
+                }
+                if page == .terminal, TerminalManager.shared.activeCount > 0 {
+                    Text("\(TerminalManager.shared.activeCount)")
+                        .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(Palette.accent)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(Palette.accent.opacity(0.14)))
                 }
                 if page == .setup, !(permissions.screenCapture && permissions.accessibility) {
                     Circle().fill(Palette.accent).frame(width: 7, height: 7)

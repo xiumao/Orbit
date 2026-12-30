@@ -32,6 +32,14 @@ import AppKit
         }
 
         guard let scratch = args.first else { fatalError("Usage: <scratch directory> | --live <folder>") }
+        Pref.register()
+        let defaults = Pref.defaults
+        var arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        arguments[Pref.captureAutoCopy] = false
+        arguments[Pref.captureSound] = false
+        arguments[Pref.captureThumbnailSeconds] = 0.0
+        arguments[Pref.captureThumbnailCorner] = "topRight"
+        defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
         let folder = URL(fileURLWithPath: scratch, isDirectory: true).appendingPathComponent("스크린샷 \(UUID().uuidString)")
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         Pref.defaults.set(folder.path, forKey: Pref.captureSaveFolder)
@@ -51,7 +59,20 @@ import AppKit
 
         CaptureService.shared.finish(ctx.makeImage()!, scale: 1)
         guard let capture = CaptureService.shared.recent.first else { print("FAIL no capture stored"); exit(1) }
-        QuickAccess.shared.dismiss(capture)
+        let previews = QuickAccess.shared
+        check(previews.items.first?.id == capture.id, "screenshots have a preview by default")
+        let recording = Capture(image: capture.image, fileURL: folder.appendingPathComponent("sample.mov"))
+        previews.add(recording)
+        arguments[Pref.captureShowPreview] = false
+        defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+        previews.dismissScreenshots()
+        check(previews.items == [recording], "switching off dismisses screenshots but keeps recordings")
+        previews.dismiss(recording)
+        previews.add(recording)
+        check(previews.items == [recording], "recordings can still appear while screenshot previews are off")
+        previews.dismiss(recording)
+        previews.add(capture, keep: true)
+        check(previews.items.isEmpty, "closing the editor cannot restore a disabled screenshot preview")
         let copy = folder.appendingPathComponent(capture.fileURL.lastPathComponent)
         check(fm.fileExists(atPath: copy.path), "a finished screenshot is copied into the save folder")
         check(fm.contentsEqual(atPath: copy.path, andPath: capture.fileURL.path), "the saved copy matches the stored capture")
@@ -70,7 +91,7 @@ import AppKit
         try await Task.sleep(nanoseconds: 1_100_000_000)  // file names carry the second
         CaptureService.shared.finish(ctx.makeImage()!, scale: 1)
         if let off = CaptureService.shared.recent.first, off.id != capture.id {
-            QuickAccess.shared.dismiss(off)
+            check(previews.items.isEmpty, "no screenshot preview when both preview and auto-save are off")
             let offCopy = folder.appendingPathComponent(off.fileURL.lastPathComponent)
             check(fm.fileExists(atPath: off.fileURL.path), "with the toggle off the capture is still stored")
             check(!fm.fileExists(atPath: offCopy.path), "with the toggle off nothing is written to the save folder")
@@ -87,7 +108,16 @@ import AppKit
         let known = Set(CaptureService.shared.recent.map(\.id))
         CaptureService.shared.finish(ctx.makeImage()!, scale: 1)
         if let shot = CaptureService.shared.recent.first, !known.contains(shot.id) {
-            QuickAccess.shared.dismiss(shot)
+            check(previews.items.isEmpty, "no screenshot preview when auto-save is on")
+            check(fm.fileExists(atPath: folder.appendingPathComponent(shot.fileURL.lastPathComponent).path),
+                  "disabled previews do not suppress auto-save")
+            arguments[Pref.captureShowPreview] = true
+            defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+            previews.add(shot)
+            check(previews.items == [shot] && previews.onTop && !previews.onLeft
+                  && defaults.double(forKey: Pref.captureThumbnailSeconds) == 0,
+                  "re-enabling restores previews with the previous corner and duration")
+            previews.dismiss(shot)
             let name = shot.fileURL.lastPathComponent
             let library = CaptureLibrary.shared
             library.reload()

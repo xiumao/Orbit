@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import Observation
+import UniformTypeIdentifiers
 
 /// Watches the general pasteboard and keeps a local, private history.
 @MainActor @Observable
@@ -49,6 +50,10 @@ final class ClipboardStore {
         guard pb.changeCount != lastChange else { return }
         lastChange = pb.changeCount
         if ownChange == pb.changeCount { return }
+        record { read(pb) }
+    }
+
+    private func record(_ makeItem: () -> ClipItem?) {
         refreshPause()
         guard !paused else { return }
 
@@ -56,9 +61,9 @@ final class ClipboardStore {
         let ignored = Pref.defaults.stringArray(forKey: Pref.ignoredApps) ?? []
         if let id = front?.bundleIdentifier, ignored.contains(id) { return }
 
-        let types = Set((pb.types ?? []).map(\.rawValue))
+        let types = Set((pasteboard.types ?? []).map(\.rawValue))
         guard types.isDisjoint(with: Self.skipTypes) else { return }
-        guard var item = read(pb) else { return }
+        guard var item = makeItem() else { return }
         item.appBundleID = front?.bundleIdentifier
         item.appName = front?.localizedName
         insert(item)
@@ -70,18 +75,12 @@ final class ClipboardStore {
             return ClipItem(kind: .file, filePaths: paths, signature: hash(paths.joined(separator: "|")))
         }
 
-        if let data = pb.data(forType: .png) ?? pb.data(forType: .tiff), let image = NSImage(data: data),
-           pb.string(forType: .string) == nil {
-            guard let png = image.pngData else { return nil }
-            let sig = hash(png)
-            if let existing = items.first(where: { $0.signature == sig }) { return existing }
-            let name = "\(UUID().uuidString).png"
-            try? png.write(to: Self.dir.appendingPathComponent(name))
-            let rep = image.representations.first
-            let size = CGSize(width: rep?.pixelsWide ?? Int(image.size.width), height: rep?.pixelsHigh ?? Int(image.size.height))
-            var item = ClipItem(kind: .image, imageFile: name, imageSize: size, signature: sig)
-            recognize(&item, image: image)
-            return item
+        let types = pb.types ?? []
+        let imageTypes = types.filter { UTType($0.rawValue)?.conforms(to: .image) == true }
+        for type in imageTypes {
+            if let data = pb.data(forType: type), let image = NSImage(data: data), let item = imageItem(image) {
+                return item
+            }
         }
 
         guard let string = pb.string(forType: .string), !string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
@@ -91,6 +90,21 @@ final class ClipboardStore {
             try? rtf.write(to: Self.dir.appendingPathComponent(name))
             item.rtfFile = name
         }
+        return item
+    }
+
+    private func imageItem(_ image: NSImage) -> ClipItem? {
+        guard let png = image.pngData else { return nil }
+        let sig = hash(png)
+        if let existing = items.first(where: { $0.signature == sig }),
+           let url = existing.imageURL, FileManager.default.fileExists(atPath: url.path) { return existing }
+        let name = "\(UUID().uuidString).png"
+        do { try png.write(to: Self.dir.appendingPathComponent(name), options: .atomic) }
+        catch { return nil }
+        let rep = image.representations.first
+        let size = CGSize(width: rep?.pixelsWide ?? Int(image.size.width), height: rep?.pixelsHigh ?? Int(image.size.height))
+        var item = ClipItem(kind: .image, imageFile: name, imageSize: size, signature: sig)
+        recognize(&item, image: image)
         return item
     }
 
@@ -144,6 +158,15 @@ final class ClipboardStore {
     }
 
     // MARK: Actions
+
+    func copyImage(_ image: NSImage, fileURL: URL? = nil) {
+        var objects: [NSPasteboardWriting] = [image]
+        if let fileURL { objects.append(fileURL as NSURL) }
+        pasteboard.clearContents()
+        guard pasteboard.writeObjects(objects) else { return }
+        markOwnWrite()
+        record { imageItem(image) }
+    }
 
     func copy(_ item: ClipItem, plain: Bool = false) {
         let pb = pasteboard

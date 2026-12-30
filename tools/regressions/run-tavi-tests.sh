@@ -13,6 +13,10 @@ if [[ ! -f "$library" ]]; then
     echo "Missing test library: $library (set ORBIT_TEST_LIBRARY to override)" >&2
     exit 2
 fi
+if [[ -e "$products/Orbit.app/Contents/Helpers/TaviInputMethod.app" ]]; then
+    echo "Unexpected Tavi input method in Orbit.app" >&2
+    exit 1
+fi
 library_directory=$(cd "$(dirname "$library")" && pwd)
 library="$library_directory/$(basename "$library")"
 swiftc -parse-as-library -I "$products" -F "$products" \

@@ -1,5 +1,6 @@
 import SwiftUI
 import QuartzCore
+import UserNotifications
 import KeyboardShortcuts
 
 @main
@@ -59,7 +60,12 @@ enum OrbitPlanet {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                             willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+
     private var duplicateInstance = false
     private var launchURLs: [URL] = []
 
@@ -75,6 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         do { duplicateInstance = try !OrbitInstance.claim() }
         catch { startupFailed(error) }
         guard !duplicateInstance else { return }
+        UNUserNotificationCenter.current().delegate = self
         // SwiftUI's MenuBarExtra item; keep Orbit's mark next to the calendar on the right.
         Pref.seedMenuBarPosition("Item-0", 120)
     }
@@ -114,7 +121,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotchCenter.shared.apply()
         Updater.shared.start() // first look 30s in, then every 6 hours
         ReleaseNotes.shared.launched() // what's new, once after an update
-        TaviBridge.shared.startUpdates() // Tavi too: a minute in, then daily
         // The Storage page opens with last time's breakdown; refresh it quietly once Orbit has settled in.
         DispatchQueue.main.asyncAfter(deadline: .now() + 45) { StorageModel.shared.refreshInBackground() }
         // The panels people open by shortcut, built ahead (once launch has settled) so even the first
@@ -205,6 +211,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func registerShortcuts() {
+        KeyboardShortcuts.Name.migrateAddTodoShortcut()
         KeyboardShortcuts.onKeyDown(for: .ring) { OrbitRing.shared.open(hold: true) }
         KeyboardShortcuts.onKeyUp(for: .ring) { OrbitRing.shared.release() }
 
@@ -224,6 +231,8 @@ private struct MenuContent: View {
         Button("Open Orbit Ring") { OrbitRing.shared.open(hold: false) }
         Button("Open Launcher") { LauncherPanel.shared.show() }
         Button("Clipboard History") { ClipboardPanel.shared.show() }
+        Button("Add To-Do") { OrbitAction.addTodo.perform() }
+        Button("Show To-Dos") { OrbitAction.showTodos.perform() }
         Divider()
         Section("Capture") {
             ForEach([OrbitAction.captureArea, .captureWindow, .captureScreen, .captureText]) { a in

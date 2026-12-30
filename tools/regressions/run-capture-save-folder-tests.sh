@@ -12,4 +12,5 @@ swiftc -parse-as-library -I "$products" -F "$products" \
     -Xlinker -rpath -Xlinker "$products/Orbit.app/Contents/MacOS" \
     "$products/Orbit.app/Contents/MacOS/Orbit.debug.dylib" \
     tools/regressions/capture-save-folder-tests.swift -o "$output/capture-save-folder-tests"
-"$output/capture-save-folder-tests" "$output"
+home=$(mktemp -d "$output/home.XXXXXXXX")
+CFFIXED_USER_HOME="$home" HOME="$home" "$output/capture-save-folder-tests" "$output"
